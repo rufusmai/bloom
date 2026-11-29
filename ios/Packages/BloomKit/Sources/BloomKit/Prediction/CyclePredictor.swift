@@ -127,7 +127,10 @@ public struct CyclePredictor: Sendable {
     /// - Parameters:
     ///   - logs: All logged days, in any order. Days after `today` are ignored.
     ///   - today: The reference day.
-    ///   - lastPeriodStartHint: Used only if no period has been logged yet, e.g. from onboarding.
+    ///   - lastPeriodStartHint: The last period start from onboarding. Anchors the current cycle
+    ///     while no period is logged, and also while every logged period is older, for example when
+    ///     earlier months were filled in afterwards. Once a period from the hint's time on is
+    ///     logged, the hint no longer counts.
     public func forecast(
         logs: [DayLog],
         today: CalendarDay,
@@ -141,13 +144,17 @@ public struct CyclePredictor: Sendable {
         let periodLength = max(1, Int(model.periodLength.rounded()))
         let lutealLength = Int(model.lutealLength.rounded())
 
-        // The period that anchors the current cycle: logged, or the onboarding hint.
+        // The period that anchors the current cycle: logged, or the onboarding hint. The hint
+        // still wins over logged periods that are all a whole cycle older than it: those were
+        // filled in afterwards, and anchoring on them would call the period weeks late.
+        let hint = lastPeriodStartHint.flatMap { $0 <= today ? $0 : nil }
         let anchor: DetectedPeriod
         let isLoggedAnchor: Bool
-        if let last = periods.last {
+        if let last = periods.last,
+           hint.map({ $0.days(since: last.start) < PeriodDetector.minimumCycleLength }) ?? true {
             anchor = last
             isLoggedAnchor = true
-        } else if let hint = lastPeriodStartHint, hint <= today {
+        } else if let hint {
             anchor = DetectedPeriod(start: hint, end: hint)
             isLoggedAnchor = false
         } else {
