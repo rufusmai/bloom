@@ -7,6 +7,11 @@ public struct PeriodReminder: Hashable, Sendable {
     /// The predicted period start the reminder is for.
     public let periodStart: CalendarDay
 
+    public init(day: CalendarDay, periodStart: CalendarDay) {
+        self.day = day
+        self.periodStart = periodStart
+    }
+
     /// Days from the reminder to the predicted start.
     public var daysAhead: Int { periodStart.days(since: day) }
 }

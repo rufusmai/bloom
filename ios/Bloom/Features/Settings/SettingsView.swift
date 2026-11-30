@@ -1,5 +1,6 @@
 import SwiftData
 import SwiftUI
+import UIKit
 import BloomKit
 
 struct SettingsView: View {
@@ -10,11 +11,17 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.typicalCycleLength) private var typicalCycleLength = 28
     @AppStorage(SettingsKey.typicalPeriodLength) private var typicalPeriodLength = 5
     @AppStorage(SettingsKey.lastPeriodStartHint) private var lastPeriodStartHint = ""
+    @AppStorage(SettingsKey.periodReminderEnabled) private var reminderEnabled = false
+    @AppStorage(SettingsKey.periodReminderDaysAhead) private var reminderDaysAhead = PeriodReminderSettings.defaultDaysAhead
+    @AppStorage(SettingsKey.periodReminderMinuteOfDay) private var reminderMinuteOfDay = PeriodReminderSettings.defaultMinuteOfDay
+    @AppStorage(SettingsKey.periodReminderMentionsPeriod) private var reminderMentionsPeriod = false
 
     @State private var exportDocument: ExportDocument?
     @State private var isExporting = false
     @State private var confirmsDeletion = false
     @State private var errorMessage: String?
+    /// Notifications for bloom are turned off in the Settings app.
+    @State private var notificationsDenied = false
 
     private var store: DayLogStore { DayLogStore(context: modelContext) }
 
@@ -37,6 +44,8 @@ struct SettingsView: View {
                 } footer: {
                     Text("bloom starts with these values and replaces them step by step with what it learns from your logs.")
                 }
+
+                reminderSection
 
                 Section("Privacy") {
                     Label("All data stays on this device. bloom has no account, no cloud and no analytics.", systemImage: "lock.shield")
@@ -107,7 +116,88 @@ struct SettingsView: View {
             } message: {
                 Text(errorMessage ?? "")
             }
+            .task {
+                notificationsDenied = await PeriodReminderScheduler.isDenied()
+            }
+            .onChange(of: reminderEnabled) { _, isEnabled in
+                // Permission is asked for only here, when the user switches reminders on.
+                guard isEnabled else { return }
+                Task {
+                    let allowed = await PeriodReminderScheduler.requestAuthorization()
+                    notificationsDenied = !allowed
+                    if !allowed { reminderEnabled = false }
+                }
+            }
         }
+    }
+
+    // MARK: - Reminder
+
+    private var reminderSettings: PeriodReminderSettings {
+        PeriodReminderSettings(
+            isEnabled: reminderEnabled,
+            daysAhead: reminderDaysAhead,
+            minuteOfDay: reminderMinuteOfDay,
+            mentionsPeriod: reminderMentionsPeriod
+        )
+    }
+
+    private var reminderSection: some View {
+        Section {
+            Toggle("Remind me before my period", isOn: $reminderEnabled)
+            if reminderEnabled {
+                Picker("When", selection: $reminderDaysAhead) {
+                    ForEach(PeriodReminderSettings.daysAheadRange, id: \.self) { days in
+                        Text("\(days) days before").tag(days)
+                    }
+                }
+                DatePicker("Time", selection: reminderTime, displayedComponents: .hourAndMinute)
+                Toggle(isOn: $reminderMentionsPeriod) {
+                    Text("Mention the period")
+                    Text("When this is off, the notification only says “A reminder you set in bloom”, so your lock screen shows nothing about your cycle.")
+                }
+            }
+            if notificationsDenied, let url = URL(string: UIApplication.openNotificationSettingsURLString) {
+                Link(destination: url) {
+                    Label("Allow notifications in Settings", systemImage: "gear")
+                }
+            }
+        } header: {
+            Text("Reminder")
+        } footer: {
+            reminderFooter
+        }
+    }
+
+    @ViewBuilder
+    private var reminderFooter: some View {
+        if notificationsDenied {
+            Text("Notifications for bloom are turned off. Allow them in the Settings app under Notifications to get reminders.")
+        } else if !reminderEnabled {
+            Text("A notification on this iPhone, a few days before your period is expected. It is planned on the device; nothing is sent anywhere.")
+        } else if let reminder = reminderSettings.nextReminder(in: cycle.forecast, now: .now) {
+            Text("Next reminder: \(reminderSettings.date(of: reminder).formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute()))")
+        } else if cycle.forecast.status.phase == .late {
+            Text("There is no reminder while your period is late. Once you log it, bloom plans the next one.")
+        } else {
+            Text("bloom can plan a reminder once it predicts your period. Log your last period in the calendar.")
+        }
+    }
+
+    /// The reminder time as a date today, for the time picker.
+    private var reminderTime: Binding<Date> {
+        Binding(
+            get: {
+                let start = Calendar.current.startOfDay(for: .now)
+                return Calendar.current.date(
+                    bySettingHour: reminderMinuteOfDay / 60, minute: reminderMinuteOfDay % 60, second: 0, of: start
+                ) ?? start
+            },
+            set: { date in
+                let time = Calendar.current.dateComponents([.hour, .minute], from: date)
+                reminderMinuteOfDay = (time.hour ?? 0) * 60 + (time.minute ?? 0)
+            }
+        )
     }
 
     private var hasNoLogs: Bool { cycle.logsByDay.isEmpty }
