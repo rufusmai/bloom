@@ -35,10 +35,15 @@ struct HistoryView: View {
 
                     Section("Cycles") {
                         ForEach(cycle.forecast.cycles.reversed()) { item in
+                            let length = cycle.forecast.observedLength(of: item)
                             CycleRow(
                                 cycle: item,
+                                length: length,
                                 today: cycle.today,
+                                // A filled-in period before the onboarding date ends where Today's
+                                // cycle starts, but only logged periods feed the predictions.
                                 isExcluded: model.excludedCycleStarts.contains(item.start)
+                                    || (item.isCurrent && length != nil)
                             )
                         }
                     }
@@ -145,6 +150,8 @@ private struct CycleLengthChart: View {
 
 private struct CycleRow: View {
     let cycle: Cycle
+    /// The cycle's length, or `nil` while it is the one still running.
+    let length: Int?
     let today: CalendarDay
     let isExcluded: Bool
 
@@ -159,7 +166,7 @@ private struct CycleRow: View {
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
-                if let length = cycle.length {
+                if let length {
                     Text("\(length) days")
                 } else {
                     Text("Current · day \(today.days(since: cycle.start) + 1)")
