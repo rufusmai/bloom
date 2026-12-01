@@ -36,10 +36,11 @@ ios/
 ├── Config/                   Shared and local build settings
 ├── Packages/BloomKit/        Platform-independent domain logic (Foundation only)
 │   ├── Model/                CalendarDay, DayLog, flow, symptoms, discharge, sex
+│   ├── Export/               JSON export format, import checks and merge
 │   └── Prediction/           Period detection, learning, forecast
 ├── Bloom/                    The SwiftUI app
 │   ├── App/                  App entry, root tabs, derived CycleState
-│   ├── Model/                SwiftData schema, DayLogStore, export, preview data
+│   ├── Model/                SwiftData schema, DayLogStore, export file, preview data
 │   ├── Features/             Today, Calendar, DayLog, History, Settings, Onboarding
 │   ├── DesignSystem/         Colors, components, formatting
 │   └── Resources/            Assets, String Catalog (en, de), privacy manifest
@@ -58,6 +59,10 @@ fast to test and lets the Kotlin app later follow the same rules.
   values from newer app versions are ignored instead of breaking decoding.
 - The schema is versioned (`BloomSchemaV1`) and has a migration plan from day one.
 - Storage is local only: no CloudKit, no app group, no network.
+- Settings export every day as JSON (`BloomExport`, `"format": "bloom-export"`,
+  `version` 1) and import such a file again, e.g. on a new iPhone. An import
+  asks first whether days that already have a log keep it or take the file's;
+  a file from a newer `version` is refused before anything is written.
 
 ## Prediction model
 
