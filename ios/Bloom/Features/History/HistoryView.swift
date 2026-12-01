@@ -17,7 +17,13 @@ struct HistoryView: View {
                     } header: {
                         Text("What bloom has learned")
                     } footer: {
-                        Text("Recent cycles count more. Unusual cycles, for example after a forgotten log, are left out.")
+                        // Until a cycle can be used, the numbers are priors, as Today's
+                        // "Based on your settings" says; don't present them as learned.
+                        if model.cyclesUsed == 0 {
+                            Text("bloom has no complete cycle to learn from yet, so the cycle length is the one from Settings and the variability a typical value.")
+                        } else {
+                            Text("Recent cycles count more. Unusual cycles, for example after a forgotten log, are left out.")
+                        }
                     }
 
                     if !completed.isEmpty {
@@ -29,10 +35,15 @@ struct HistoryView: View {
 
                     Section("Cycles") {
                         ForEach(cycle.forecast.cycles.reversed()) { item in
+                            let length = cycle.forecast.observedLength(of: item)
                             CycleRow(
                                 cycle: item,
+                                length: length,
                                 today: cycle.today,
+                                // A filled-in period before the onboarding date ends where Today's
+                                // cycle starts, but only logged periods feed the predictions.
                                 isExcluded: model.excludedCycleStarts.contains(item.start)
+                                    || (item.isCurrent && length != nil)
                             )
                         }
                     }
@@ -103,9 +114,25 @@ private struct CycleLengthChart: View {
             RuleMark(y: .value("Average", model.cycleLength))
                 .foregroundStyle(BloomColor.accent)
                 .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
+                // Without a label nothing says what the dashed line is.
+                .annotation(position: .top, alignment: .leading, spacing: 2) {
+                    averageLabel
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .accessibilityLabel(averageLabel)
         }
         .chartYScale(domain: 0...max(40, longest + 5))
         .frame(height: 200)
+    }
+
+    /// The line is the cycle length predictions use: learned from the cycles,
+    /// or the one from Settings while no cycle can be used.
+    private var averageLabel: Text {
+        let days = Int(model.cycleLength.rounded())
+        return model.cyclesUsed == 0
+            ? Text("Settings: \(days) days")
+            : Text("Average: \(days) days")
     }
 
     private func isExcluded(_ item: Cycle) -> Bool {
@@ -123,6 +150,8 @@ private struct CycleLengthChart: View {
 
 private struct CycleRow: View {
     let cycle: Cycle
+    /// The cycle's length, or `nil` while it is the one still running.
+    let length: Int?
     let today: CalendarDay
     let isExcluded: Bool
 
@@ -137,7 +166,7 @@ private struct CycleRow: View {
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
-                if let length = cycle.length {
+                if let length {
                     Text("\(length) days")
                 } else {
                     Text("Current · day \(today.days(since: cycle.start) + 1)")

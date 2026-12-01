@@ -26,6 +26,11 @@ enum SettingsKey {
     static let hasCompletedOnboarding = "hasCompletedOnboarding"
     static let typicalCycleLength = "typicalCycleLength"
     static let typicalPeriodLength = "typicalPeriodLength"
-    /// ISO day from onboarding, used until the first period is logged.
+    /// ISO day from onboarding, used until a period from that time on is logged.
     static let lastPeriodStartHint = "lastPeriodStartHint"
+    static let periodReminderEnabled = "periodReminderEnabled"
+    static let periodReminderDaysAhead = "periodReminderDaysAhead"
+    /// Minutes after midnight.
+    static let periodReminderMinuteOfDay = "periodReminderMinuteOfDay"
+    static let periodReminderMentionsPeriod = "periodReminderMentionsPeriod"
 }

@@ -41,6 +41,46 @@
         }
       }
     },
+    "%lld days before" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tag vorher"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tage vorher"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day before"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days before"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld days, not used for predictions" : {
       "localizations" : {
         "de" : {
@@ -87,6 +127,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ein paar Angaben"
+          }
+        }
+      }
+    },
+    "A notification on this iPhone, a few days before your period is expected. It is planned on the device; nothing is sent anywhere." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Mitteilung auf diesem iPhone, ein paar Tage bevor deine Periode erwartet wird. Sie wird auf dem Gerät geplant; nichts wird irgendwohin gesendet."
+          }
+        }
+      }
+    },
+    "A reminder you set in bloom." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Erinnerung, die du in bloom eingestellt hast."
           }
         }
       }
@@ -141,12 +201,62 @@
         }
       }
     },
+    "Allow notifications in Settings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitteilungen in den Einstellungen erlauben"
+          }
+        }
+      }
+    },
     "Average" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Durchschnitt"
+          }
+        }
+      }
+    },
+    "Average: %lld days" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Durchschnitt: %lld Tag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Durchschnitt: %lld Tage"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Average: %lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Average: %lld days"
+                }
+              }
+            }
           }
         }
       }
@@ -661,6 +771,16 @@
         }
       }
     },
+    "Mention the period" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Periode erwähnen"
+          }
+        }
+      }
+    },
     "Mood swings" : {
       "localizations" : {
         "de" : {
@@ -697,6 +817,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nächste Periode"
+          }
+        }
+      }
+    },
+    "Next reminder: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächste Erinnerung: %@"
           }
         }
       }
@@ -767,6 +897,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nichts eingetragen"
+          }
+        }
+      }
+    },
+    "Notifications for bloom are turned off. Allow them in the Settings app under Notifications to get reminders." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitteilungen für bloom sind ausgeschaltet. Erlaube sie in der Einstellungen-App unter „Mitteilungen“, um erinnert zu werden."
           }
         }
       }
@@ -1041,6 +1181,26 @@
         }
       }
     },
+    "Remind me before my period" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vor der Periode erinnern"
+          }
+        }
+      }
+    },
+    "Reminder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erinnerung"
+          }
+        }
+      }
+    },
     "Remove: %@" : {
       "localizations" : {
         "de" : {
@@ -1057,6 +1217,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Einstellungen"
+          }
+        }
+      }
+    },
+    "Settings: %lld days" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Einstellungen: %lld Tag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Einstellungen: %lld Tage"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Settings: %lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Settings: %lld days"
+                }
+              }
+            }
           }
         }
       }
@@ -1131,12 +1331,42 @@
         }
       }
     },
+    "There is no reminder while your period is late. Once you log it, bloom plans the next one." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solange deine Periode überfällig ist, gibt es keine Erinnerung. Sobald du sie einträgst, plant bloom die nächste."
+          }
+        }
+      }
+    },
+    "There is nothing to export yet. Log a day first." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nichts zu exportieren. Trage zuerst einen Tag ein."
+          }
+        }
+      }
+    },
     "This permanently deletes all logged days from this device. It cannot be undone." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Damit werden alle Einträge dauerhaft von diesem Gerät gelöscht. Das lässt sich nicht rückgängig machen."
+          }
+        }
+      }
+    },
+    "Time" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uhrzeit"
           }
         }
       }
@@ -1221,6 +1451,26 @@
         }
       }
     },
+    "When" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wann"
+          }
+        }
+      }
+    },
+    "When this is off, the notification only says “A reminder you set in bloom”, so your lock screen shows nothing about your cycle." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ist das aus, sagt die Mitteilung nur „Eine Erinnerung, die du in bloom eingestellt hast“, damit dein Sperrbildschirm nichts über deinen Zyklus verrät."
+          }
+        }
+      }
+    },
     "Your cycle" : {
       "localizations" : {
         "de" : {
@@ -1251,12 +1501,92 @@
         }
       }
     },
+    "Your period is expected in %lld days." : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deine Periode wird in %lld Tag erwartet."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deine Periode wird in %lld Tagen erwartet."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your period is expected in %lld day."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your period is expected in %lld days."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Your period is expected today." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Periode wird heute erwartet."
+          }
+        }
+      }
+    },
+    "Your period is expected tomorrow." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Periode wird morgen erwartet."
+          }
+        }
+      }
+    },
     "Your period is later than usual, so this cycle's ovulation and fertile window estimates are hidden. Predictions update when you log your period." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deine Periode ist später als sonst, deshalb blendet bloom die Schätzung für Eisprung und fruchtbares Fenster in diesem Zyklus aus. Die Vorhersagen werden aktualisiert, sobald du deine Periode einträgst."
+          }
+        }
+      }
+    },
+    "bloom can plan a reminder once it predicts your period. Log your last period in the calendar." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bloom kann eine Erinnerung planen, sobald es deine Periode vorhersagt. Trag deine letzte Periode im Kalender ein."
+          }
+        }
+      }
+    },
+    "bloom has no complete cycle to learn from yet, so the cycle length is the one from Settings and the variability a typical value." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bloom hat noch keinen vollständigen Zyklus zum Lernen, daher stammt die Zykluslänge aus den Einstellungen und die Schwankung ist ein typischer Wert."
           }
         }
       }

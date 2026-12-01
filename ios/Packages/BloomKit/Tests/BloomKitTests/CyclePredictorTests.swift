@@ -47,6 +47,56 @@ struct CyclePredictorTests {
         #expect(forecast.currentCycleStart == starts[0])
     }
 
+    @Test func hintStillAnchorsWhenOnlyEarlierPeriodsAreLogged() {
+        // Onboarding said the period started on Nov 20; afterwards October was filled in.
+        let (logs, _) = history(firstStart: .d("2026-10-03"), cycleLengths: [])
+        let hint = CalendarDay.d("2026-11-20")
+        let forecast = predictor.forecast(logs: logs, today: .d("2026-11-29"), lastPeriodStartHint: hint)
+        #expect(forecast.currentCycleStart == hint)
+        #expect(forecast.status.phase != .late)
+        #expect(forecast.status.daysLate == 0)
+        #expect(forecast.status.cycleDay == 10)
+        #expect(forecast.nextPeriod?.periodStart == hint.adding(days: 28))
+    }
+
+    @Test func aFilledInPeriodBeforeTheHintIsNotTheCurrentCycle() throws {
+        // October was filled in after onboarding said Nov 20: that cycle ended with the hint.
+        let (logs, starts) = history(firstStart: .d("2026-10-03"), cycleLengths: [])
+        let forecast = predictor.forecast(logs: logs, today: .d("2026-11-29"), lastPeriodStartHint: .d("2026-11-20"))
+        let october = try #require(forecast.cycles.first { $0.start == starts[0] })
+        #expect(forecast.observedLength(of: october) == 48)
+    }
+
+    @Test func theRunningCycleHasNoObservedLength() throws {
+        let (logs, starts) = history(firstStart: .d("2026-09-01"), cycleLengths: [30])
+        let forecast = predictor.forecast(logs: logs, today: .d("2026-10-10"))
+        let first = try #require(forecast.cycles.first)
+        let current = try #require(forecast.cycles.last)
+        #expect(forecast.observedLength(of: first) == 30)
+        #expect(current.start == starts[1])
+        #expect(forecast.observedLength(of: current) == nil)
+    }
+
+    @Test func hintWithinTheLoggedPeriodKeepsTheLoggedCycleCurrent() throws {
+        let (logs, _) = history(firstStart: .d("2026-11-18"), cycleLengths: [])
+        let forecast = predictor.forecast(logs: logs, today: .d("2026-11-29"), lastPeriodStartHint: .d("2026-11-20"))
+        let current = try #require(forecast.cycles.last)
+        #expect(forecast.observedLength(of: current) == nil)
+    }
+
+    @Test func hintWithinTheLoggedPeriodIsIgnored() {
+        // The logged period is the one the hint meant, a few days off.
+        let (logs, starts) = history(firstStart: .d("2026-11-18"), cycleLengths: [])
+        let forecast = predictor.forecast(logs: logs, today: .d("2026-11-29"), lastPeriodStartHint: .d("2026-11-20"))
+        #expect(forecast.currentCycleStart == starts[0])
+    }
+
+    @Test func futureHintIsIgnored() {
+        let (logs, starts) = history(firstStart: .d("2026-10-03"), cycleLengths: [])
+        let forecast = predictor.forecast(logs: logs, today: .d("2026-10-10"), lastPeriodStartHint: .d("2026-11-20"))
+        #expect(forecast.currentCycleStart == starts[0])
+    }
+
     @Test func regularCyclesArePredictedExactly() {
         let (logs, starts) = history(firstStart: .d("2026-03-01"), cycleLengths: Array(repeating: 28, count: 6))
         let lastStart = starts.last!
