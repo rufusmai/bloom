@@ -110,6 +110,20 @@ public struct CycleForecast: Sendable {
     }
 
     public var nextPeriod: PredictedCycle? { upcoming.first }
+
+    /// Days from `cycle`'s start to the next period start this forecast knows of: the next
+    /// logged period, or the current cycle's start when the onboarding hint anchors a cycle that
+    /// is newer than every logged period. `nil` only for the cycle that is still running, so a
+    /// filled-in older period is not shown as the current cycle next to the hint's.
+    public func observedLength(of cycle: Cycle) -> Int? {
+        if let length = cycle.length {
+            return length
+        }
+        if let currentCycleStart, currentCycleStart > cycle.start {
+            return currentCycleStart.days(since: cycle.start)
+        }
+        return nil
+    }
 }
 
 /// Predicts periods, ovulation and fertile windows from logged days.
