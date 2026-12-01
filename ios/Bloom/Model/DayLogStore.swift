@@ -38,6 +38,24 @@ struct DayLogStore {
         try context.save()
     }
 
+    /// Saves the logs of an import in one transaction, so a failure writes none of them.
+    /// Each log is inserted or overwrites its day; empty logs are skipped, never deleting a day.
+    func importLogs(_ logs: [DayLog]) throws {
+        do {
+            for log in logs where !log.isEmpty {
+                if let existing = try entry(for: log.day) {
+                    existing.apply(log)
+                } else {
+                    context.insert(DayEntry(log: log))
+                }
+            }
+            try context.save()
+        } catch {
+            context.rollback()
+            throw error
+        }
+    }
+
     func deleteAll() throws {
         try context.delete(model: DayEntry.self)
         try context.save()

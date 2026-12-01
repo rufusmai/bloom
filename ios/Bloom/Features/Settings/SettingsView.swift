@@ -18,6 +18,10 @@ struct SettingsView: View {
 
     @State private var exportDocument: ExportDocument?
     @State private var isExporting = false
+    @State private var isImporting = false
+    /// A read import file, waiting for the user to confirm how to handle it.
+    @State private var pendingImport: ImportPlan?
+    @State private var importResult: String?
     @State private var confirmsDeletion = false
     @State private var errorMessage: String?
     /// Notifications for bloom are turned off in the Settings app.
@@ -57,6 +61,9 @@ struct SettingsView: View {
                     }
                     // An export without a single logged day would be an empty file.
                     .disabled(hasNoLogs)
+                    Button("Import data (JSON)", systemImage: "square.and.arrow.down") {
+                        isImporting = true
+                    }
                     Button("Delete all data", systemImage: "trash", role: .destructive) {
                         confirmsDeletion = true
                     }
@@ -64,7 +71,7 @@ struct SettingsView: View {
                     Text("Your data")
                 } footer: {
                     if hasNoLogs {
-                        Text("There is nothing to export yet. Log a day first.")
+                        Text("There is nothing to export yet. Log a day first, or import an export from your previous iPhone.")
                     }
                 }
 
@@ -103,6 +110,35 @@ struct SettingsView: View {
                 if case .failure(let error) = result {
                     errorMessage = error.localizedDescription
                 }
+            }
+            .fileImporter(isPresented: $isImporting, allowedContentTypes: [.json]) { result in
+                switch result {
+                case .success(let url):
+                    prepareImport(from: url)
+                case .failure(let error):
+                    errorMessage = error.localizedDescription
+                }
+            }
+            .confirmationDialog(
+                "Import data?",
+                isPresented: showsImportDialog,
+                titleVisibility: .visible,
+                presenting: pendingImport
+            ) { plan in
+                if plan.overlappingDays.isEmpty {
+                    Button("Import") { runImport(plan, strategy: .keepExisting) }
+                } else {
+                    // The safe choice comes first: nothing on this iPhone changes.
+                    Button("Keep my existing logs") { runImport(plan, strategy: .keepExisting) }
+                    Button("Use the file's logs") { runImport(plan, strategy: .replaceExisting) }
+                }
+            } message: { plan in
+                Text(importDescription(plan))
+            }
+            .alert("Import finished", isPresented: showsImportResult) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(importResult ?? "")
             }
             .confirmationDialog("Delete all data?", isPresented: $confirmsDeletion, titleVisibility: .visible) {
                 Button("Delete all data", role: .destructive) {
@@ -223,6 +259,71 @@ struct SettingsView: View {
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+
+    // MARK: - Import
+
+    private var showsImportDialog: Binding<Bool> {
+        Binding(get: { pendingImport != nil }, set: { if !$0 { pendingImport = nil } })
+    }
+
+    private var showsImportResult: Binding<Bool> {
+        Binding(get: { importResult != nil }, set: { if !$0 { importResult = nil } })
+    }
+
+    /// Reads and checks the file. Nothing is written until the user confirms.
+    private func prepareImport(from url: URL) {
+        do {
+            let export = try BloomExport.read(from: url)
+            let plan = try ImportPlan(existing: store.allLogs(), imported: export.days)
+            if plan.isEmpty {
+                errorMessage = String(localized: "This export contains no logged days. Nothing was imported.")
+            } else {
+                pendingImport = plan
+            }
+        } catch let error as BloomImportError {
+            errorMessage = error.message
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func runImport(_ plan: ImportPlan, strategy: ImportStrategy) {
+        do {
+            try store.importLogs(plan.logsToWrite(strategy))
+            importResult = importSummary(plan.summary(strategy))
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// e.g. "The file has 142 days from 3 Mar 2025 to 12 Nov 2026. 5 of them already have a log on this iPhone."
+    private func importDescription(_ plan: ImportPlan) -> String {
+        guard let first = plan.firstDay, let last = plan.lastDay else { return "" }
+        let style = Date.FormatStyle.dateTime.day().month(.abbreviated).year()
+        // The count reuses the plural "%lld days", so this sentence needs no plural of its own.
+        let days = String(localized: "\(plan.importedLogs.count) days")
+        var lines = [
+            String(localized: "The file has \(days) from \(first.formatted(style)) to \(last.formatted(style))."),
+        ]
+        if !plan.overlappingDays.isEmpty {
+            lines.append(String(localized: "\(plan.overlappingDays.count) of them already have a log on this iPhone. Which should bloom keep?"))
+        }
+        return lines.joined(separator: " ")
+    }
+
+    private func importSummary(_ summary: ImportSummary) -> String {
+        var lines: [String] = []
+        if summary.added > 0 {
+            lines.append(String(localized: "\(summary.added) days added."))
+        }
+        if summary.replaced > 0 {
+            lines.append(String(localized: "\(summary.replaced) days replaced with the file's logs."))
+        }
+        if summary.kept > 0 {
+            lines.append(String(localized: "\(summary.kept) days kept as they were."))
+        }
+        return lines.joined(separator: " ")
     }
 
     private func deleteAll() {
