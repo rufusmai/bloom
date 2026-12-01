@@ -125,7 +125,13 @@ struct SettingsView: View {
                 Task {
                     let allowed = await PeriodReminderScheduler.requestAuthorization()
                     notificationsDenied = !allowed
-                    if !allowed { reminderEnabled = false }
+                    if allowed {
+                        // RootView already tried when the toggle flipped, before permission
+                        // existed; schedule now so the reminder doesn't wait for the next app start.
+                        await PeriodReminderScheduler.update(forecast: cycle.forecast, settings: reminderSettings)
+                    } else {
+                        reminderEnabled = false
+                    }
                 }
             }
         }
