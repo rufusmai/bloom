@@ -41,6 +41,46 @@
         }
       }
     },
+    "%lld days added." : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tag hinzugefügt."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tage hinzugefügt."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day added."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days added."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld days before" : {
       "localizations" : {
         "de" : {
@@ -81,6 +121,86 @@
         }
       }
     },
+    "%lld days kept as they were." : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tag unverändert behalten."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tage unverändert behalten."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day kept as it was."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days kept as they were."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld days replaced with the file's logs." : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tag durch den Eintrag aus der Datei ersetzt."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tage durch die Einträge aus der Datei ersetzt."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day replaced with the file's log."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days replaced with the file's logs."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld days, not used for predictions" : {
       "localizations" : {
         "de" : {
@@ -114,6 +234,46 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld days, not used for predictions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld of them already have a log on this iPhone. Which should bloom keep?" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld davon hat schon einen Eintrag auf diesem iPhone. Welchen soll bloom behalten?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld davon haben schon einen Eintrag auf diesem iPhone. Welche soll bloom behalten?"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld of them already has a log on this iPhone. Which should bloom keep?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld of them already have a log on this iPhone. Which should bloom keep?"
                 }
               }
             }
@@ -647,6 +807,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ich weiß, wann meine letzte Periode begann"
+          }
+        }
+      }
+    },
+    "Import" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importieren"
+          }
+        }
+      }
+    },
+    "Import data (JSON)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daten importieren (JSON)"
+          }
+        }
+      }
+    },
+    "Import data?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daten importieren?"
+          }
+        }
+      }
+    },
+    "Import finished" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import abgeschlossen"
+          }
+        }
+      }
+    },
+    "Keep my existing logs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meine Einträge behalten"
           }
         }
       }
@@ -1331,6 +1541,32 @@
         }
       }
     },
+    "The file could not be read. Nothing was imported." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei konnte nicht gelesen werden. Es wurde nichts importiert."
+          }
+        }
+      }
+    },
+    "The file has %@ from %@ to %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei enthält %1$@ vom %2$@ bis zum %3$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file has %1$@ from %2$@ to %3$@."
+          }
+        }
+      }
+    },
     "There is no reminder while your period is late. Once you log it, bloom plans the next one." : {
       "localizations" : {
         "de" : {
@@ -1341,12 +1577,42 @@
         }
       }
     },
-    "There is nothing to export yet. Log a day first." : {
+    "There is nothing to export yet. Log a day first, or import an export from your previous iPhone." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Noch nichts zu exportieren. Trage zuerst einen Tag ein."
+            "value" : "Noch nichts zu exportieren. Trage zuerst einen Tag ein oder importiere einen Export von deinem bisherigen iPhone."
+          }
+        }
+      }
+    },
+    "This export comes from a newer version of bloom. Update bloom and try again. Nothing was imported." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Export stammt aus einer neueren bloom-Version. Aktualisiere bloom und versuche es noch einmal. Es wurde nichts importiert."
+          }
+        }
+      }
+    },
+    "This export contains no logged days. Nothing was imported." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Export enthält keine eingetragenen Tage. Es wurde nichts importiert."
+          }
+        }
+      }
+    },
+    "This file is not a bloom export. Nothing was imported." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Datei ist kein bloom-Export. Es wurde nichts importiert."
           }
         }
       }
@@ -1397,6 +1663,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ungewöhnlich"
+          }
+        }
+      }
+    },
+    "Use the file's logs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einträge aus der Datei übernehmen"
           }
         }
       }

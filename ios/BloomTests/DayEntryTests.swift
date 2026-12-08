@@ -77,6 +77,36 @@ struct DayEntryTests {
         #expect((json["days"] as? [Any])?.count == 1)
     }
 
+    @Test func exportThenImportIntoAnEmptyStoreRestoresEveryDay() throws {
+        let source = try BloomStore.makeContainer(inMemory: true)
+        let sourceStore = DayLogStore(context: source.mainContext)
+        for log in PreviewData.sampleLogs(today: day) + [fullLog] {
+            try sourceStore.save(log)
+        }
+        let document = try ExportDocument(logs: sourceStore.allLogs())
+
+        let target = try BloomStore.makeContainer(inMemory: true)
+        let targetStore = DayLogStore(context: target.mainContext)
+        let plan = try ImportPlan(existing: [], imported: BloomExport.decode(document.data).days)
+        try targetStore.importLogs(plan.logsToWrite(.keepExisting))
+
+        #expect(try targetStore.allLogs() == sourceStore.allLogs())
+    }
+
+    @Test func importOverwritesOnlyTheGivenDays() throws {
+        let container = try BloomStore.makeContainer(inMemory: true)
+        let store = DayLogStore(context: container.mainContext)
+        let otherDay = day.adding(days: 1)
+        try store.save(DayLog(day: day, flow: .light))
+        try store.save(DayLog(day: otherDay, flow: .medium))
+
+        try store.importLogs([fullLog, DayLog(day: day.adding(days: 2), flow: .heavy)])
+
+        #expect(try container.mainContext.fetchCount(FetchDescriptor<DayEntry>()) == 3)
+        #expect(try store.log(for: day) == fullLog)
+        #expect(try store.log(for: otherDay).flow == .medium)
+    }
+
     @Test func sampleDataGivesAConfidentForecast() {
         let state = CycleState(
             logs: PreviewData.sampleLogs(today: day),
