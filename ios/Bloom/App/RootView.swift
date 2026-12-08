@@ -103,4 +103,5 @@ private struct ReminderPlan: Hashable {
 #Preview {
     RootView()
         .modelContainer(PreviewData.container)
+        .environment(AppLockController())
 }

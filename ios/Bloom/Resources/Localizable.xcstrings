@@ -511,6 +511,16 @@
         }
       }
     },
+    "Confirm to change the app lock." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestätige, um die App-Sperre zu ändern."
+          }
+        }
+      }
+    },
     "Continue" : {
       "localizations" : {
         "de" : {
@@ -897,6 +907,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Beispieldaten laden"
+          }
+        }
+      }
+    },
+    "Lock bloom with Face ID" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bloom mit Face ID sperren"
+          }
+        }
+      }
+    },
+    "Lock bloom with Optic ID" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bloom mit Optic ID sperren"
+          }
+        }
+      }
+    },
+    "Lock bloom with Touch ID" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bloom mit Touch ID sperren"
+          }
+        }
+      }
+    },
+    "Lock bloom with your passcode" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bloom mit deinem Code sperren"
           }
         }
       }
@@ -1637,12 +1687,42 @@
         }
       }
     },
+    "To lock bloom, set a passcode for this iPhone in the Settings app." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um bloom zu sperren, lege in der Einstellungen-App einen Code für dieses iPhone fest."
+          }
+        }
+      }
+    },
     "Today" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Heute"
+          }
+        }
+      }
+    },
+    "Unlock" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entsperren"
+          }
+        }
+      }
+    },
+    "Unlock bloom to see your data." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entsperre bloom, um deine Daten zu sehen."
           }
         }
       }
@@ -1777,6 +1857,16 @@
         }
       }
     },
+    "Your data stays hidden until you unlock bloom." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Daten bleiben verborgen, bis du bloom entsperrst."
+          }
+        }
+      }
+    },
     "Your period is expected in %lld days." : {
       "localizations" : {
         "de" : {
@@ -1847,6 +1937,46 @@
         }
       }
     },
+    "bloom asks for Face ID whenever you open it and hides your data in the app switcher." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bloom fragt bei jedem Öffnen nach Face ID und verbirgt deine Daten in der App-Übersicht."
+          }
+        }
+      }
+    },
+    "bloom asks for Optic ID whenever you open it and hides your data in the app switcher." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bloom fragt bei jedem Öffnen nach Optic ID und verbirgt deine Daten in der App-Übersicht."
+          }
+        }
+      }
+    },
+    "bloom asks for Touch ID whenever you open it and hides your data in the app switcher." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bloom fragt bei jedem Öffnen nach Touch ID und verbirgt deine Daten in der App-Übersicht."
+          }
+        }
+      }
+    },
+    "bloom asks for your passcode whenever you open it and hides your data in the app switcher." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bloom fragt bei jedem Öffnen nach deinem Code und verbirgt deine Daten in der App-Übersicht."
+          }
+        }
+      }
+    },
     "bloom can plan a reminder once it predicts your period. Log your last period in the calendar." : {
       "localizations" : {
         "de" : {
@@ -1863,6 +1993,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "bloom hat noch keinen vollständigen Zyklus zum Lernen, daher stammt die Zykluslänge aus den Einstellungen und die Schwankung ist ein typischer Wert."
+          }
+        }
+      }
+    },
+    "bloom is locked" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bloom ist gesperrt"
           }
         }
       }

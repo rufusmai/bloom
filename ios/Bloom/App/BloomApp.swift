@@ -4,6 +4,7 @@ import SwiftData
 @main
 struct BloomApp: App {
     private let container: ModelContainer
+    @State private var appLock = AppLockController()
 
     init() {
         do {
@@ -16,6 +17,7 @@ struct BloomApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                .modifier(AppLockGate(controller: appLock))
         }
         .modelContainer(container)
     }

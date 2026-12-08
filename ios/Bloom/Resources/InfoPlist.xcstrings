@@ -1,0 +1,24 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSFaceIDUsageDescription" : {
+      "comment" : "Privacy - Face ID Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bloom nutzt Face ID zum Entsperren, wenn du die App-Sperre einschaltest."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "bloom uses Face ID to unlock the app when you turn on the app lock."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

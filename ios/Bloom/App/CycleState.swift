@@ -33,4 +33,6 @@ enum SettingsKey {
     /// Minutes after midnight.
     static let periodReminderMinuteOfDay = "periodReminderMinuteOfDay"
     static let periodReminderMentionsPeriod = "periodReminderMentionsPeriod"
+    /// Face ID or the passcode when bloom opens. Kept out of the SwiftData store and the export.
+    static let appLockEnabled = "appLockEnabled"
 }

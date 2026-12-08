@@ -1,0 +1,222 @@
+import LocalAuthentication
+import Observation
+import SwiftUI
+import UIKit
+
+/// How the device can unlock bloom.
+enum AppLockMethod: Equatable, Sendable {
+    case faceID
+    case touchID
+    case opticID
+    /// No biometrics enrolled: the device passcode.
+    case passcode
+    /// The device has no passcode, so the lock cannot be turned on.
+    case unavailable
+
+    var toggleTitle: LocalizedStringResource {
+        switch self {
+        case .faceID: "Lock bloom with Face ID"
+        case .touchID: "Lock bloom with Touch ID"
+        case .opticID: "Lock bloom with Optic ID"
+        case .passcode, .unavailable: "Lock bloom with your passcode"
+        }
+    }
+
+    var explanation: LocalizedStringResource {
+        switch self {
+        case .faceID: "bloom asks for Face ID whenever you open it and hides your data in the app switcher."
+        case .touchID: "bloom asks for Touch ID whenever you open it and hides your data in the app switcher."
+        case .opticID: "bloom asks for Optic ID whenever you open it and hides your data in the app switcher."
+        case .passcode: "bloom asks for your passcode whenever you open it and hides your data in the app switcher."
+        case .unavailable: "To lock bloom, set a passcode for this iPhone in the Settings app."
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .faceID: "faceid"
+        case .touchID: "touchid"
+        case .opticID: "opticid"
+        case .passcode, .unavailable: "lock.open"
+        }
+    }
+}
+
+/// Locks bloom with Face ID, Touch ID or the device passcode (Apple's LocalAuthentication, all on
+/// the device). The switch lives in `UserDefaults`, not in the SwiftData store or the export.
+///
+/// The cover is a window of its own above everything else, so it also hides sheets (Settings,
+/// the day log) and the app switcher snapshot.
+@MainActor
+@Observable
+final class AppLockController {
+    private(set) var lock: AppLock
+    private(set) var method: AppLockMethod
+    private(set) var isAuthenticating = false
+
+    @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private var isActive = false
+    @ObservationIgnored private var coverWindow: UIWindow?
+    @ObservationIgnored private weak var previousKeyWindow: UIWindow?
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        lock = AppLock(isEnabled: defaults.bool(forKey: SettingsKey.appLockEnabled))
+        method = AppLockController.currentMethod()
+    }
+
+    var isEnabled: Bool { lock.isEnabled }
+    var isLocked: Bool { lock.isLocked }
+
+    func scenePhaseChanged(to phase: ScenePhase) {
+        switch phase {
+        case .active:
+            isActive = true
+            refreshMethod()
+            if lock.becameActive() {
+                Task { await unlock() }
+            }
+        case .background:
+            isActive = false
+            lock.enteredBackground()
+        default:
+            isActive = false
+        }
+        updateCover()
+    }
+
+    /// Asks for Face ID or the passcode and removes the cover if it succeeds. A cancel leaves the
+    /// cover with its "Unlock" button.
+    func unlock() async {
+        guard lock.isLocked, !isAuthenticating else { return }
+        isAuthenticating = true
+        let result = await AppLockController.authenticate(reason: String(localized: "Unlock bloom to see your data."))
+        isAuthenticating = false
+        switch result {
+        case .success:
+            lock.unlocked()
+        case .noPasscode:
+            // The passcode was removed from the iPhone. Nothing can unlock bloom any more, and
+            // nothing protects the iPhone either, so the lock turns itself off.
+            store(enabled: false)
+        case .failed:
+            break
+        }
+        refreshMethod()
+        updateCover()
+    }
+
+    /// The switch in Settings. Both directions need Face ID or the passcode first.
+    func setEnabled(_ enabled: Bool) async {
+        guard enabled != lock.isEnabled, !isAuthenticating else { return }
+        isAuthenticating = true
+        let result = await AppLockController.authenticate(reason: String(localized: "Confirm to change the app lock."))
+        isAuthenticating = false
+        switch result {
+        case .success:
+            store(enabled: enabled)
+        case .noPasscode where !enabled:
+            // A lock without a passcode protects nothing; let it be turned off.
+            store(enabled: false)
+        case .noPasscode, .failed:
+            break
+        }
+        refreshMethod()
+        updateCover()
+    }
+
+    func refreshMethod() {
+        method = AppLockController.currentMethod()
+    }
+
+    private func store(enabled: Bool) {
+        lock.setEnabled(enabled)
+        defaults.set(enabled, forKey: SettingsKey.appLockEnabled)
+    }
+
+    // MARK: - Authentication
+
+    private enum AuthenticationResult: Sendable {
+        case success
+        case failed
+        case noPasscode
+    }
+
+    /// `deviceOwnerAuthentication`: Face ID or Touch ID, falling back to the device passcode.
+    private nonisolated static func authenticate(reason: String) async -> AuthenticationResult {
+        let context = LAContext()
+        var error: NSError?
+        guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {
+            let noPasscode = error?.domain == LAErrorDomain && error?.code == LAError.Code.passcodeNotSet.rawValue
+            return noPasscode ? .noPasscode : .failed
+        }
+        do {
+            return try await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason) ? .success : .failed
+        } catch {
+            return .failed
+        }
+    }
+
+    private nonisolated static func currentMethod() -> AppLockMethod {
+        let context = LAContext()
+        guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) else { return .unavailable }
+        // Hardware without an enrolled face or finger still reports its biometry type, but
+        // unlocks with the passcode.
+        guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil) else { return .passcode }
+        switch context.biometryType {
+        case .faceID: return .faceID
+        case .touchID: return .touchID
+        case .opticID: return .opticID
+        default: return .passcode
+        }
+    }
+
+    // MARK: - Cover
+
+    private func updateCover() {
+        let hides = lock.hidesContent(isActive: isActive, confirmingChange: isAuthenticating && !lock.isLocked)
+        if hides {
+            showCover()
+        } else {
+            hideCover()
+        }
+    }
+
+    private func showCover() {
+        if coverWindow == nil {
+            guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else { return }
+            let window = UIWindow(windowScene: scene)
+            window.windowLevel = UIWindow.Level(rawValue: UIWindow.Level.alert.rawValue + 1)
+            let host = UIHostingController(rootView: LockCoverView(controller: self))
+            // VoiceOver stays on the cover instead of reading the app behind it.
+            host.view.accessibilityViewIsModal = true
+            window.rootViewController = host
+            coverWindow = window
+        }
+        guard let coverWindow, coverWindow.isHidden else { return }
+        previousKeyWindow = coverWindow.windowScene?.keyWindow
+        coverWindow.makeKeyAndVisible()
+    }
+
+    private func hideCover() {
+        guard let coverWindow, !coverWindow.isHidden else { return }
+        coverWindow.isHidden = true
+        previousKeyWindow?.makeKey()
+        previousKeyWindow = nil
+    }
+}
+
+/// Connects the app lock to the scene: locks in the background, covers the app while it is
+/// inactive and asks for Face ID when it comes back.
+struct AppLockGate: ViewModifier {
+    let controller: AppLockController
+    @Environment(\.scenePhase) private var scenePhase
+
+    func body(content: Content) -> some View {
+        content
+            .environment(controller)
+            .onChange(of: scenePhase, initial: true) { _, phase in
+                controller.scenePhaseChanged(to: phase)
+            }
+    }
+}
