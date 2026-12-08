@@ -7,6 +7,9 @@ struct HistoryView: View {
 
     private var model: LearnedCycleModel { cycle.forecast.model }
     private var completed: [Cycle] { cycle.forecast.cycles.filter { !$0.isCurrent } }
+    private var symptomPatterns: [SymptomPattern] {
+        SymptomPatterns.patterns(cycles: cycle.forecast.cycles, logs: Array(cycle.logsByDay.values))
+    }
 
     var body: some View {
         NavigationStack {
@@ -30,6 +33,19 @@ struct HistoryView: View {
                         Section("Cycle length") {
                             CycleLengthChart(cycles: completed, model: model)
                                 .padding(.vertical, 8)
+                        }
+                    }
+
+                    let patterns = symptomPatterns
+                    if !patterns.isEmpty {
+                        Section {
+                            ForEach(patterns) { pattern in
+                                SymptomPatternRow(pattern: pattern)
+                            }
+                        } header: {
+                            Text("Symptom patterns")
+                        } footer: {
+                            Text("Symptoms you logged in at least two complete cycles. The current cycle is not counted.")
                         }
                     }
 
@@ -145,6 +161,46 @@ private struct CycleLengthChart: View {
         return isExcluded(item)
             ? Text("\(length) days, not used for predictions")
             : Text("\(length) days")
+    }
+}
+
+private struct SymptomPatternRow: View {
+    let pattern: SymptomPattern
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(pattern.symptom.title)
+                    .font(.body.weight(.medium))
+                Spacer()
+                Text("In \(pattern.cycleCount) of \(pattern.cyclesConsidered) cycles")
+                    .foregroundStyle(.secondary)
+            }
+            windowText
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+        // Read as one sentence: "Cramps, in 3 of 4 cycles, usually on days 1–2 of your cycle".
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Offsets below 0 are days before a period, 0 is cycle day 1.
+    private var windowText: Text {
+        let lower = pattern.window.lower
+        let upper = pattern.window.upper
+        if upper < 0 {
+            let nearest = -upper
+            let farthest = -lower
+            if farthest == 1 { return Text("Usually the day before your period") }
+            if nearest == farthest { return Text("Usually \(farthest) days before your period") }
+            return Text("Usually \(nearest)–\(farthest) days before your period")
+        }
+        if lower >= 0 {
+            if lower == upper { return Text("Usually on day \(lower + 1) of your cycle") }
+            return Text("Usually on days \(lower + 1)–\(upper + 1) of your cycle")
+        }
+        if lower == -1 { return Text("Usually from the day before your period to day \(upper + 1) of your cycle") }
+        return Text("Usually from \(-lower) days before your period to day \(upper + 1) of your cycle")
     }
 }
 
