@@ -851,6 +851,16 @@
         }
       }
     },
+    "In %lld of %lld cycles" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In %1$lld von %2$lld Zyklen"
+          }
+        }
+      }
+    },
     "Keep my existing logs" : {
       "localizations" : {
         "de" : {
@@ -1531,12 +1541,32 @@
         }
       }
     },
+    "Symptom patterns" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Symptommuster"
+          }
+        }
+      }
+    },
     "Symptoms" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Symptome"
+          }
+        }
+      }
+    },
+    "Symptoms you logged in at least two complete cycles since you started logging symptoms. The current cycle and unusual cycles are not counted." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Symptome, die du seit deinem ersten Symptom-Eintrag in mindestens zwei vollständigen Zyklen eingetragen hast. Der laufende Zyklus und ungewöhnliche Zyklen zählen nicht mit."
           }
         }
       }
@@ -1673,6 +1703,76 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Einträge aus der Datei übernehmen"
+          }
+        }
+      }
+    },
+    "Usually %lld days before your period" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meist %lld Tage vor deiner Periode"
+          }
+        }
+      }
+    },
+    "Usually %lld–%lld days before your period" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meist %1$lld–%2$lld Tage vor deiner Periode"
+          }
+        }
+      }
+    },
+    "Usually from %lld days before your period to day %lld of your cycle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meist von %1$lld Tagen vor deiner Periode bis Zyklustag %2$lld"
+          }
+        }
+      }
+    },
+    "Usually from the day before your period to day %lld of your cycle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meist vom Tag vor deiner Periode bis Zyklustag %lld"
+          }
+        }
+      }
+    },
+    "Usually on day %lld of your cycle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meist an Zyklustag %lld"
+          }
+        }
+      }
+    },
+    "Usually on days %lld–%lld of your cycle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meist an Zyklustag %1$lld–%2$lld"
+          }
+        }
+      }
+    },
+    "Usually the day before your period" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meist am Tag vor deiner Periode"
           }
         }
       }
