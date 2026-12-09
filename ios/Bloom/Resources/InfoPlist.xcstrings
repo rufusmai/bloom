@@ -18,6 +18,42 @@
           }
         }
       }
+    },
+    "NSHealthShareUsageDescription" : {
+      "comment" : "Privacy - Health Share Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bloom liest Zyklusdaten aus Apple Health nur, wenn du sie importieren möchtest."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "bloom reads cycle data from Apple Health only when you choose to import it."
+          }
+        }
+      }
+    },
+    "NSHealthUpdateUsageDescription" : {
+      "comment" : "Privacy - Health Update Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bloom schreibt deine Perioden, Symptome, deinen Ausfluss und deine sexuellen Aktivitäten in Apple Health, wenn du das in den Einstellungen einschaltest. Notizen werden nie geschrieben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "bloom writes your periods, symptoms, discharge and sexual activity to Apple Health when you turn this on in Settings. Notes are never written."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

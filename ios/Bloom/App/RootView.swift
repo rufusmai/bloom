@@ -20,6 +20,7 @@ struct RootView: View {
     @AppStorage(SettingsKey.periodReminderDaysAhead) private var reminderDaysAhead = PeriodReminderSettings.defaultDaysAhead
     @AppStorage(SettingsKey.periodReminderMinuteOfDay) private var reminderMinuteOfDay = PeriodReminderSettings.defaultMinuteOfDay
     @AppStorage(SettingsKey.periodReminderMentionsPeriod) private var reminderMentionsPeriod = false
+    @AppStorage(SettingsKey.healthWriteEnabled) private var healthWriteEnabled = false
 
     @State private var today = CalendarDay.today()
     @State private var selection = AppTab.today
@@ -54,6 +55,14 @@ struct RootView: View {
         .task(id: ReminderPlan(settings: reminderSettings, forecast: state.forecast)) {
             await PeriodReminderScheduler.update(forecast: state.forecast, settings: reminderSettings)
         }
+        // Writes changed days to Apple Health, and checks once on every app start.
+        .task(id: HealthWritePlan(isEnabled: healthWriteEnabled, logsByDay: state.logsByDay)) {
+            guard healthWriteEnabled, HealthWriter.isAvailable else { return }
+            // Waits a moment, so a few quick edits are written in one go.
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled else { return }
+            HealthWriteQueue.shared.sync(logs: Array(state.logsByDay.values))
+        }
     }
 
     private var reminderSettings: PeriodReminderSettings {
@@ -83,6 +92,12 @@ struct RootView: View {
             set: { isPresented in hasCompletedOnboarding = !isPresented }
         )
     }
+}
+
+/// What bloom's samples in Apple Health depend on.
+private struct HealthWritePlan: Hashable {
+    let isEnabled: Bool
+    let logsByDay: [CalendarDay: DayLog]
 }
 
 /// What the pending reminder depends on.

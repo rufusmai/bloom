@@ -371,6 +371,26 @@
         }
       }
     },
+    "Apple Health" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health"
+          }
+        }
+      }
+    },
+    "Apple Health is not available on this device." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health ist auf diesem Gerät nicht verfügbar."
+          }
+        }
+      }
+    },
     "Average" : {
       "localizations" : {
         "de" : {
@@ -1647,6 +1667,16 @@
         }
       }
     },
+    "The last update of Apple Health failed: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die letzte Aktualisierung von Apple Health ist fehlgeschlagen: %@"
+          }
+        }
+      }
+    },
     "There is no reminder while your period is late. Once you log it, bloom plans the next one." : {
       "localizations" : {
         "de" : {
@@ -1693,6 +1723,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diese Datei ist kein bloom-Export. Es wurde nichts importiert."
+          }
+        }
+      }
+    },
+    "This permanently deletes all logged days from this device and bloom's entries in Apple Health. It cannot be undone." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Damit werden alle Einträge dauerhaft von diesem Gerät gelöscht, ebenso die Einträge von bloom in Apple Health. Das lässt sich nicht rückgängig machen."
           }
         }
       }
@@ -1927,6 +1967,16 @@
         }
       }
     },
+    "Write to Apple Health" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Apple Health schreiben"
+          }
+        }
+      }
+    },
     "Your cycle" : {
       "localizations" : {
         "de" : {
@@ -2127,12 +2177,32 @@
         }
       }
     },
+    "bloom may not write to Apple Health. Allow it in the Health app: tap your profile picture, then Apps, then bloom." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bloom darf nicht in Apple Health schreiben. Erlaube es in der Health-App: Tippe auf dein Profilbild, dann auf „Apps“ und auf „bloom“."
+          }
+        }
+      }
+    },
     "bloom starts with these values and replaces them step by step with what it learns from your logs." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "bloom startet mit diesen Werten und ersetzt sie Schritt für Schritt durch das, was es aus deinen Einträgen lernt."
+          }
+        }
+      }
+    },
+    "bloom writes your periods, spotting, symptoms, discharge and sexual activity to Apple Health and updates them whenever you change a day. Notes stay in bloom. Health shares the data with iCloud only if you turned that on for Health." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bloom schreibt deine Perioden, Schmierblutungen, Symptome, deinen Ausfluss und deine sexuellen Aktivitäten in Apple Health und aktualisiert sie, sobald du einen Tag änderst. Notizen bleiben in bloom. Health teilt die Daten nur mit iCloud, wenn du das für Health eingeschaltet hast."
           }
         }
       }
