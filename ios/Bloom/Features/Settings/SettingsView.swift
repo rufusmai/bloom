@@ -7,6 +7,7 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @Environment(\.cycleState) private var cycle
+    @Environment(AppLockController.self) private var appLock
 
     @AppStorage(SettingsKey.typicalCycleLength) private var typicalCycleLength = 28
     @AppStorage(SettingsKey.typicalPeriodLength) private var typicalPeriodLength = 5
@@ -51,9 +52,7 @@ struct SettingsView: View {
 
                 reminderSection
 
-                Section("Privacy") {
-                    Label("All data stays on this device. bloom has no account, no cloud and no analytics.", systemImage: "lock.shield")
-                }
+                privacySection
 
                 Section {
                     Button("Export data (JSON)", systemImage: "square.and.arrow.up") {
@@ -171,6 +170,36 @@ struct SettingsView: View {
                 }
             }
         }
+    }
+
+    // MARK: - Privacy
+
+    private var privacySection: some View {
+        Section {
+            Toggle(isOn: appLockEnabled) {
+                Text(appLock.method.toggleTitle)
+            }
+            // Without a device passcode the lock can only be turned off.
+            .disabled(appLock.isAuthenticating || (appLock.method == .unavailable && !appLock.isEnabled))
+            Label("All data stays on this device. bloom has no account, no cloud and no analytics.", systemImage: "lock.shield")
+        } header: {
+            Text("Privacy")
+        } footer: {
+            Text(appLock.method.explanation)
+        }
+        .task {
+            appLock.refreshMethod()
+        }
+    }
+
+    /// Changes only after Face ID or the passcode succeeded.
+    private var appLockEnabled: Binding<Bool> {
+        Binding(
+            get: { appLock.isEnabled },
+            set: { enabled in
+                Task { await appLock.setEnabled(enabled) }
+            }
+        )
     }
 
     // MARK: - Reminder
@@ -351,4 +380,5 @@ struct SettingsView: View {
 #Preview {
     SettingsView()
         .modelContainer(PreviewData.container)
+        .environment(AppLockController())
 }

@@ -150,4 +150,5 @@ private struct LatePeriodNote: View {
     TodayView()
         .environment(\.cycleState, PreviewData.cycleState)
         .modelContainer(PreviewData.container)
+        .environment(AppLockController())
 }
