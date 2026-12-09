@@ -37,7 +37,7 @@ enum AppLockMethod: Equatable, Sendable {
         case .faceID: "faceid"
         case .touchID: "touchid"
         case .opticID: "opticid"
-        case .passcode, .unavailable: "lock.open"
+        case .passcode, .unavailable: "lock"
         }
     }
 }
@@ -53,16 +53,20 @@ final class AppLockController {
     private(set) var lock: AppLock
     private(set) var method: AppLockMethod
     private(set) var isAuthenticating = false
+    /// Whether the cover hides bloom right now. `AppLockGate` also overlays the cover on the main
+    /// window while this is true, so the content is hidden from the first frame even before the
+    /// cover window exists.
+    private(set) var hidesContent = false
 
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var isActive = false
     @ObservationIgnored private var coverWindow: UIWindow?
-    @ObservationIgnored private weak var previousKeyWindow: UIWindow?
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         lock = AppLock(isEnabled: defaults.bool(forKey: SettingsKey.appLockEnabled))
         method = AppLockController.currentMethod()
+        hidesContent = lock.hidesContent(isActive: false)
     }
 
     var isEnabled: Bool { lock.isEnabled }
@@ -99,6 +103,13 @@ final class AppLockController {
             // The passcode was removed from the iPhone. Nothing can unlock bloom any more, and
             // nothing protects the iPhone either, so the lock turns itself off.
             store(enabled: false)
+        case .interrupted:
+            // The system ended the prompt (bloom went to the background, a call came in). That
+            // is not the user's cancel: ask again, now if bloom is already back.
+            lock.askAgain()
+            if isActive, lock.becameActive() {
+                Task { await unlock() }
+            }
         case .failed:
             break
         }
@@ -118,7 +129,7 @@ final class AppLockController {
         case .noPasscode where !enabled:
             // A lock without a passcode protects nothing; let it be turned off.
             store(enabled: false)
-        case .noPasscode, .failed:
+        case .noPasscode, .interrupted, .failed:
             break
         }
         refreshMethod()
@@ -139,6 +150,8 @@ final class AppLockController {
     private enum AuthenticationResult: Sendable {
         case success
         case failed
+        /// The system or the app ended the prompt, not the user.
+        case interrupted
         case noPasscode
     }
 
@@ -152,6 +165,8 @@ final class AppLockController {
         }
         do {
             return try await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason) ? .success : .failed
+        } catch let error as LAError where error.code == .systemCancel || error.code == .appCancel {
+            return .interrupted
         } catch {
             return .failed
         }
@@ -174,35 +189,51 @@ final class AppLockController {
     // MARK: - Cover
 
     private func updateCover() {
-        let hides = lock.hidesContent(isActive: isActive, confirmingChange: isAuthenticating && !lock.isLocked)
-        if hides {
+        hidesContent = lock.hidesContent(isActive: isActive, confirmingChange: isAuthenticating && !lock.isLocked)
+        if hidesContent {
             showCover()
         } else {
             hideCover()
         }
     }
 
+    /// The scene bloom is showing. A scene can be disconnected in the background and replaced by
+    /// a new one, so this is looked up every time instead of kept.
+    private var currentScene: UIWindowScene? {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        return scenes.first { $0.activationState == .foregroundActive }
+            ?? scenes.first { $0.activationState == .foregroundInactive }
+            ?? scenes.first
+    }
+
     private func showCover() {
-        if coverWindow == nil {
-            guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else { return }
-            let window = UIWindow(windowScene: scene)
+        guard let scene = currentScene else { return }
+        if let coverWindow, coverWindow.windowScene !== scene {
+            coverWindow.isHidden = true
+            self.coverWindow = nil
+        }
+        let window: UIWindow
+        if let coverWindow {
+            window = coverWindow
+        } else {
+            window = UIWindow(windowScene: scene)
             window.windowLevel = UIWindow.Level(rawValue: UIWindow.Level.alert.rawValue + 1)
-            let host = UIHostingController(rootView: LockCoverView(controller: self))
-            // VoiceOver stays on the cover instead of reading the app behind it.
-            host.view.accessibilityViewIsModal = true
-            window.rootViewController = host
+            window.rootViewController = UIHostingController(rootView: LockCoverView(controller: self))
+            // VoiceOver stays on the cover instead of reading the app windows behind it.
+            window.accessibilityViewIsModal = true
             coverWindow = window
         }
-        guard let coverWindow, coverWindow.isHidden else { return }
-        previousKeyWindow = coverWindow.windowScene?.keyWindow
-        coverWindow.makeKeyAndVisible()
+        guard window.isHidden else { return }
+        // Not `makeKeyAndVisible()`: the cover takes no text input, and taking key status would
+        // drop the keyboard of a field in a sheet behind it.
+        window.isHidden = false
+        UIAccessibility.post(notification: .screenChanged, argument: window.rootViewController?.view)
     }
 
     private func hideCover() {
         guard let coverWindow, !coverWindow.isHidden else { return }
         coverWindow.isHidden = true
-        previousKeyWindow?.makeKey()
-        previousKeyWindow = nil
+        UIAccessibility.post(notification: .screenChanged, argument: nil)
     }
 }
 
@@ -214,6 +245,14 @@ struct AppLockGate: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            .overlay {
+                // Covers the main window from the first frame; the cover window above it also
+                // hides sheets and alerts.
+                if controller.hidesContent {
+                    LockCoverView(controller: controller)
+                        .ignoresSafeArea()
+                }
+            }
             .environment(controller)
             .onChange(of: scenePhase, initial: true) { _, phase in
                 controller.scenePhaseChanged(to: phase)

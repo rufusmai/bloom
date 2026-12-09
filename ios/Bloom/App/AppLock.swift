@@ -41,6 +41,11 @@ struct AppLock: Equatable, Sendable {
         asksWhenActive = false
     }
 
+    /// The system ended the prompt (not the user): ask again the next time bloom is active.
+    mutating func askAgain() {
+        asksWhenActive = isLocked
+    }
+
     /// The switch was changed, after a successful authentication. Turning it on does not lock
     /// right away: the user has just proven who they are.
     mutating func setEnabled(_ enabled: Bool) {

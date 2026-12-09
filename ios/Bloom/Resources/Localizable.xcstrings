@@ -1942,7 +1942,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bloom fragt bei jedem Öffnen nach Face ID und verbirgt deine Daten in der App-Übersicht."
+            "value" : "bloom fragt bei jedem Öffnen nach Face ID und verbirgt deine Daten im App-Umschalter."
           }
         }
       }
@@ -1952,7 +1952,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bloom fragt bei jedem Öffnen nach Optic ID und verbirgt deine Daten in der App-Übersicht."
+            "value" : "bloom fragt bei jedem Öffnen nach Optic ID und verbirgt deine Daten im App-Umschalter."
           }
         }
       }
@@ -1962,7 +1962,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bloom fragt bei jedem Öffnen nach Touch ID und verbirgt deine Daten in der App-Übersicht."
+            "value" : "bloom fragt bei jedem Öffnen nach Touch ID und verbirgt deine Daten im App-Umschalter."
           }
         }
       }
@@ -1972,7 +1972,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bloom fragt bei jedem Öffnen nach deinem Code und verbirgt deine Daten in der App-Übersicht."
+            "value" : "bloom fragt bei jedem Öffnen nach deinem Code und verbirgt deine Daten im App-Umschalter."
           }
         }
       }

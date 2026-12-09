@@ -5,10 +5,12 @@ struct AppLockTests {
     @Test func offChangesNothing() {
         var lock = AppLock(isEnabled: false)
         #expect(!lock.isLocked)
-        #expect(!lock.becameActive())
+        let asks1 = lock.becameActive()
+        #expect(!asks1)
         lock.enteredBackground()
         #expect(!lock.isLocked)
-        #expect(!lock.becameActive())
+        let asks2 = lock.becameActive()
+        #expect(!asks2)
         #expect(!lock.hidesContent(isActive: true))
         #expect(!lock.hidesContent(isActive: false))
     }
@@ -17,9 +19,11 @@ struct AppLockTests {
         var lock = AppLock(isEnabled: true)
         #expect(lock.isLocked)
         #expect(lock.hidesContent(isActive: true))
-        #expect(lock.becameActive())
+        let asks3 = lock.becameActive()
+        #expect(asks3)
         // Cancelled: the cover stays and waits for the button instead of asking again.
-        #expect(!lock.becameActive())
+        let asks4 = lock.becameActive()
+        #expect(!asks4)
         #expect(lock.isLocked)
         lock.unlocked()
         #expect(!lock.isLocked)
@@ -32,7 +36,8 @@ struct AppLockTests {
         lock.unlocked()
         lock.enteredBackground()
         #expect(lock.isLocked)
-        #expect(lock.becameActive())
+        let asks5 = lock.becameActive()
+        #expect(asks5)
     }
 
     @Test func inactiveWithoutBackgroundDoesNotLock() {
@@ -41,7 +46,8 @@ struct AppLockTests {
         lock.unlocked()
         // Control Center or the app switcher, then straight back: covered, but not locked.
         #expect(lock.hidesContent(isActive: false))
-        #expect(!lock.becameActive())
+        let asks6 = lock.becameActive()
+        #expect(!asks6)
         #expect(!lock.isLocked)
         #expect(!lock.hidesContent(isActive: true))
     }
@@ -51,7 +57,8 @@ struct AppLockTests {
         lock.setEnabled(true)
         #expect(lock.isEnabled)
         #expect(!lock.isLocked)
-        #expect(!lock.becameActive())
+        let asks7 = lock.becameActive()
+        #expect(!asks7)
         // The confirmation prompt makes bloom inactive; it needs no cover.
         #expect(!lock.hidesContent(isActive: false, confirmingChange: true))
         lock.enteredBackground()
@@ -63,7 +70,29 @@ struct AppLockTests {
         lock.setEnabled(false)
         #expect(!lock.isEnabled)
         #expect(!lock.isLocked)
-        #expect(!lock.becameActive())
+        let asks8 = lock.becameActive()
+        #expect(!asks8)
         #expect(!lock.hidesContent(isActive: false))
+    }
+
+    @Test func aPromptEndedBySystemAsksAgain() {
+        var lock = AppLock(isEnabled: true)
+        let asked = lock.becameActive()
+        #expect(asked)
+        // bloom went to the background while Face ID was up; the prompt ended with systemCancel.
+        lock.enteredBackground()
+        lock.askAgain()
+        let asksAgain = lock.becameActive()
+        #expect(asksAgain)
+        #expect(lock.isLocked)
+    }
+
+    @Test func askAgainAfterUnlockDoesNothing() {
+        var lock = AppLock(isEnabled: true)
+        _ = lock.becameActive()
+        lock.unlocked()
+        lock.askAgain()
+        let asked = lock.becameActive()
+        #expect(!asked)
     }
 }
