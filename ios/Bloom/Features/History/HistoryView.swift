@@ -8,7 +8,11 @@ struct HistoryView: View {
     private var model: LearnedCycleModel { cycle.forecast.model }
     private var completed: [Cycle] { cycle.forecast.cycles.filter { !$0.isCurrent } }
     private var symptomPatterns: [SymptomPattern] {
-        SymptomPatterns.patterns(cycles: cycle.forecast.cycles, logs: Array(cycle.logsByDay.values))
+        SymptomPatterns.patterns(
+            cycles: cycle.forecast.cycles,
+            logs: Array(cycle.logsByDay.values),
+            excluding: model.excludedCycleStarts
+        )
     }
 
     var body: some View {
@@ -45,7 +49,7 @@ struct HistoryView: View {
                         } header: {
                             Text("Symptom patterns")
                         } footer: {
-                            Text("Symptoms you logged in at least two complete cycles. The current cycle is not counted.")
+                            Text("Symptoms you logged in at least two complete cycles since you started logging symptoms. The current cycle and unusual cycles are not counted.")
                         }
                     }
 
@@ -169,12 +173,17 @@ private struct SymptomPatternRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(pattern.symptom.title)
-                    .font(.body.weight(.medium))
-                Spacer()
-                Text("In \(pattern.cycleCount) of \(pattern.cyclesConsidered) cycles")
-                    .foregroundStyle(.secondary)
+            // Side by side, or stacked when large text doesn't fit on one line.
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline) {
+                    title
+                    Spacer()
+                    count
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    title
+                    count
+                }
             }
             windowText
                 .font(.footnote)
@@ -182,6 +191,16 @@ private struct SymptomPatternRow: View {
         }
         // Read as one sentence: "Cramps, in 3 of 4 cycles, usually on days 1–2 of your cycle".
         .accessibilityElement(children: .combine)
+    }
+
+    private var title: some View {
+        Text(pattern.symptom.title)
+            .font(.body.weight(.medium))
+    }
+
+    private var count: some View {
+        Text("In \(pattern.cycleCount) of \(pattern.cyclesConsidered) cycles")
+            .foregroundStyle(.secondary)
     }
 
     /// Offsets below 0 are days before a period, 0 is cycle day 1.

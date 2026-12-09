@@ -1561,12 +1561,12 @@
         }
       }
     },
-    "Symptoms you logged in at least two complete cycles. The current cycle is not counted." : {
+    "Symptoms you logged in at least two complete cycles since you started logging symptoms. The current cycle and unusual cycles are not counted." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Symptome, die du in mindestens zwei vollständigen Zyklen eingetragen hast. Der laufende Zyklus zählt nicht mit."
+            "value" : "Symptome, die du seit deinem ersten Symptom-Eintrag in mindestens zwei vollständigen Zyklen eingetragen hast. Der laufende Zyklus und ungewöhnliche Zyklen zählen nicht mit."
           }
         }
       }
@@ -1732,7 +1732,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meist von %1$lld Tagen vor deiner Periode bis Tag %2$lld deines Zyklus"
+            "value" : "Meist von %1$lld Tagen vor deiner Periode bis Zyklustag %2$lld"
           }
         }
       }
@@ -1742,7 +1742,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meist vom Tag vor deiner Periode bis Tag %lld deines Zyklus"
+            "value" : "Meist vom Tag vor deiner Periode bis Zyklustag %lld"
           }
         }
       }
@@ -1752,7 +1752,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meist an Tag %lld deines Zyklus"
+            "value" : "Meist an Zyklustag %lld"
           }
         }
       }
@@ -1762,7 +1762,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meist an den Tagen %1$lld–%2$lld deines Zyklus"
+            "value" : "Meist an Zyklustag %1$lld–%2$lld"
           }
         }
       }

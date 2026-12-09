@@ -44,12 +44,22 @@ public enum SymptomPatterns {
     ///
     /// Only completed cycles count, from the first one with any symptom on: cycles
     /// before someone started logging symptoms would otherwise read as "no symptoms".
-    /// A symptom needs to appear in at least `minimumCycles` of them. A day in the first
-    /// half of its cycle is placed after that cycle's start, a day in the second half
-    /// before the next start, so late-cycle symptoms line up with the period they precede.
-    public static func patterns(cycles: [Cycle], logs: [DayLog]) -> [SymptomPattern] {
+    /// Cycles of an implausible length (almost always a missed period log) and the ones in
+    /// `excluded` (the outliers `CycleLearner` left out) are skipped. A symptom needs to
+    /// appear in at least `minimumCycles` of the remaining cycles.
+    ///
+    /// Each symptom gets the anchor that gives it the narrowest window: days counted from
+    /// their cycle's start (early and mid-cycle symptoms), from the next start (late-cycle
+    /// symptoms), or the first half of a cycle from its start and the second half from the
+    /// next start (symptoms that straddle the period start).
+    public static func patterns(
+        cycles: [Cycle],
+        logs: [DayLog],
+        excluding excluded: Set<CalendarDay> = []
+    ) -> [SymptomPattern] {
+        let plausible = CycleLearner().plausibleCycleLengths
         let completed = cycles
-            .filter { !$0.isCurrent }
+            .filter { !$0.isCurrent && !excluded.contains($0.start) && plausible.contains($0.length ?? 0) }
             .sorted { $0.start < $1.start }
         let symptomDays = logs.filter { !$0.symptoms.isEmpty }.sorted { $0.day < $1.day }
 
@@ -62,15 +72,17 @@ public enum SymptomPatterns {
         let considered = Array(completed.dropFirst(first))
 
         var cycleCounts: [Symptom: Int] = [:]
-        var offsets: [Symptom: [Int]] = [:]
+        var offsets: [Symptom: [Anchor: [Int]]] = [:]
         for (cycle, days) in zip(considered, perCycle) {
             guard let length = cycle.length else { continue }
             var seen = Set<Symptom>()
             for log in days {
                 let fromStart = log.day.days(since: cycle.start)
-                let offset = fromStart * 2 < length ? fromStart : fromStart - length
                 for symptom in log.symptoms {
-                    offsets[symptom, default: []].append(offset)
+                    for anchor in Anchor.allCases {
+                        offsets[symptom, default: [:]][anchor, default: []]
+                            .append(anchor.offset(fromStart: fromStart, length: length))
+                    }
                     seen.insert(symptom)
                 }
             }
@@ -82,12 +94,14 @@ public enum SymptomPatterns {
         let order = Dictionary(uniqueKeysWithValues: Symptom.allCases.enumerated().map { ($1, $0) })
         return cycleCounts
             .filter { $0.value >= minimumCycles }
-            .map { symptom, count in
-                SymptomPattern(
+            .compactMap { symptom, count -> SymptomPattern? in
+                let windows = Anchor.allCases.compactMap { interQuartileRange(of: offsets[symptom]?[$0] ?? []) }
+                guard let window = windows.min(by: { $0.upper - $0.lower < $1.upper - $1.lower }) else { return nil }
+                return SymptomPattern(
                     symptom: symptom,
                     cycleCount: count,
                     cyclesConsidered: considered.count,
-                    window: interQuartileRange(of: offsets[symptom] ?? [])
+                    window: window
                 )
             }
             .sorted {
@@ -97,10 +111,28 @@ public enum SymptomPatterns {
             }
     }
 
-    /// Nearest-rank quartiles, so both ends are days that were actually logged.
-    static func interQuartileRange(of values: [Int]) -> SymptomWindow {
+    /// Where a symptom's days are counted from. On a tie in width the first one wins, so a
+    /// symptom that fits every anchor keeps the split, which reads like the period it follows
+    /// or precedes.
+    enum Anchor: CaseIterable {
+        case split
+        case cycleStart
+        case nextStart
+
+        func offset(fromStart: Int, length: Int) -> Int {
+            switch self {
+            case .split: fromStart * 2 < length ? fromStart : fromStart - length
+            case .cycleStart: fromStart
+            case .nextStart: fromStart - length
+            }
+        }
+    }
+
+    /// Nearest-rank quartiles, so both ends are days that were actually logged. `nil` without
+    /// any values.
+    static func interQuartileRange(of values: [Int]) -> SymptomWindow? {
         let sorted = values.sorted()
-        guard !sorted.isEmpty else { return SymptomWindow(lower: 0, upper: 0) }
+        guard !sorted.isEmpty else { return nil }
         func rank(_ fraction: Double) -> Int {
             let index = Int((fraction * Double(sorted.count)).rounded(.up)) - 1
             return sorted[min(max(index, 0), sorted.count - 1)]

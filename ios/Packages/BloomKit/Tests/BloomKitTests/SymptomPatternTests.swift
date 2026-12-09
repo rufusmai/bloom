@@ -116,4 +116,48 @@ struct SymptomPatternTests {
     func interQuartileRange(values: [Int], expected: SymptomWindow) {
         #expect(SymptomPatterns.interQuartileRange(of: values) == expected)
     }
+
+    @Test func noValuesHaveNoRange() {
+        #expect(SymptomPatterns.interQuartileRange(of: []) == nil)
+    }
+
+    @Test func midCycleSymptomsKeepANarrowWindow() throws {
+        let all = cycles(count: 3)
+        // Days 13–16 of a 28-day cycle sit on both sides of its midpoint; the middle half is 13–15.
+        let logs = (0..<3).flatMap { index in
+            (12...15).map { log(all[index], day: $0, .breastTenderness) }
+        }
+        let pattern = try #require(SymptomPatterns.patterns(cycles: all, logs: logs).first)
+        #expect(pattern.window == SymptomWindow(lower: 12, upper: 14))
+    }
+
+    @Test func midCycleSymptomsInCyclesOfDifferentLengths() throws {
+        let (dayLogs, _) = history(firstStart: .d("2026-01-01"), cycleLengths: [26, 32, 28])
+        let all = CycleHistory.cycles(from: PeriodDetector.detectPeriods(in: dayLogs), logs: dayLogs)
+        let logs = (0..<3).map { log(all[$0], day: 13, .breastTenderness) }
+        let pattern = try #require(SymptomPatterns.patterns(cycles: all, logs: logs).first)
+        #expect(pattern.window == SymptomWindow(lower: 13, upper: 13))
+    }
+
+    @Test func implausibleCyclesAreSkipped() throws {
+        let (dayLogs, _) = history(firstStart: .d("2026-01-01"), cycleLengths: [28, 120, 28])
+        let all = CycleHistory.cycles(from: PeriodDetector.detectPeriods(in: dayLogs), logs: dayLogs)
+        // A headache two days before each period, and one stray log in the 120-day "cycle".
+        var logs = (0..<3).map { log(all[$0], day: all[$0].length! - 2, .headache) }
+        logs.append(log(all[1], day: 70, .headache))
+        let pattern = try #require(SymptomPatterns.patterns(cycles: all, logs: logs).first)
+        #expect(pattern.cycleCount == 2)
+        #expect(pattern.cyclesConsidered == 2)
+        #expect(pattern.window == SymptomWindow(lower: -2, upper: -2))
+    }
+
+    @Test func excludedCyclesAreSkipped() throws {
+        let all = cycles(count: 3)
+        let logs = (0..<3).map { log(all[$0], day: 1, .acne) }
+        let pattern = try #require(
+            SymptomPatterns.patterns(cycles: all, logs: logs, excluding: [all[1].start]).first
+        )
+        #expect(pattern.cycleCount == 2)
+        #expect(pattern.cyclesConsidered == 2)
+    }
 }
