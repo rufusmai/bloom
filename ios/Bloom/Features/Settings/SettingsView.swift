@@ -25,6 +25,10 @@ struct SettingsView: View {
     /// A read import file, waiting for the user to confirm how to handle it.
     @State private var pendingImport: ImportPlan?
     @State private var importResult: String?
+    /// Health's logs, read after the user tapped "Import from Apple Health" and waiting
+    /// for them to confirm how to handle overlaps.
+    @State private var pendingHealthImport: ImportPlan?
+    @State private var isReadingHealth = false
     @State private var confirmsDeletion = false
     @State private var errorMessage: String?
     /// Notifications for bloom are turned off in the Settings app.
@@ -140,6 +144,22 @@ struct SettingsView: View {
             } message: { plan in
                 Text(importDescription(plan))
             }
+            .confirmationDialog(
+                "Import from Apple Health?",
+                isPresented: showsHealthImportDialog,
+                titleVisibility: .visible,
+                presenting: pendingHealthImport
+            ) { plan in
+                if plan.overlappingDays.isEmpty {
+                    Button("Import") { runImport(plan, strategy: .keepExisting, source: .health) }
+                } else {
+                    // The safe choice comes first: nothing on this iPhone changes.
+                    Button("Keep my existing logs") { runImport(plan, strategy: .keepExisting, source: .health) }
+                    Button("Use Health's logs") { runImport(plan, strategy: .replaceExisting, source: .health) }
+                }
+            } message: { plan in
+                Text(healthImportDescription(plan))
+            }
             .alert("Import finished", isPresented: showsImportResult) {
                 Button("OK", role: .cancel) {}
             } message: {
@@ -218,6 +238,10 @@ struct SettingsView: View {
         Section {
             if HealthWriter.isAvailable {
                 Toggle("Write to Apple Health", isOn: $healthWriteEnabled)
+                Button("Import from Apple Health", systemImage: "heart.text.square") {
+                    importFromHealth()
+                }
+                .disabled(isReadingHealth)
             }
         } header: {
             Text("Apple Health")
@@ -376,13 +400,52 @@ struct SettingsView: View {
         }
     }
 
-    private func runImport(_ plan: ImportPlan, strategy: ImportStrategy) {
+    private func runImport(_ plan: ImportPlan, strategy: ImportStrategy, source: ImportSource = .file) {
         do {
             try store.importLogs(plan.logsToWrite(strategy))
-            importResult = importSummary(plan.summary(strategy))
+            importResult = importSummary(plan.summary(strategy), source: source)
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+
+    // MARK: - Import from Apple Health
+
+    private var showsHealthImportDialog: Binding<Bool> {
+        Binding(get: { pendingHealthImport != nil }, set: { if !$0 { pendingHealthImport = nil } })
+    }
+
+    /// Asks Health for read permission, reads it once and shows what the import would do.
+    /// Nothing is written until the user confirms.
+    private func importFromHealth() {
+        isReadingHealth = true
+        Task {
+            defer { isReadingHealth = false }
+            do {
+                let plan = try await HealthReader.prepareImport(store: store)
+                if plan.isEmpty {
+                    importResult = String(localized: "Apple Health has no cycle data that bloom can import. If you expected some, check in the Health app that bloom may read it: tap your profile picture, then Apps, then bloom.")
+                } else {
+                    pendingHealthImport = plan
+                }
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+        }
+    }
+
+    /// e.g. "Apple Health has 142 days from 3 Mar 2025 to 12 Nov 2026. 5 of them already have a log on this iPhone."
+    private func healthImportDescription(_ plan: ImportPlan) -> String {
+        guard let first = plan.firstDay, let last = plan.lastDay else { return "" }
+        let style = Date.FormatStyle.dateTime.day().month(.abbreviated).year()
+        let days = String(localized: "\(plan.importedLogs.count) days")
+        var lines = [
+            String(localized: "Apple Health has \(days) from \(first.formatted(style)) to \(last.formatted(style))."),
+        ]
+        if !plan.overlappingDays.isEmpty {
+            lines.append(String(localized: "\(plan.overlappingDays.count) of them already have a log on this iPhone. Which should bloom keep?"))
+        }
+        return lines.joined(separator: " ")
     }
 
     /// e.g. "The file has 142 days from 3 Mar 2025 to 12 Nov 2026. 5 of them already have a log on this iPhone."
@@ -400,13 +463,18 @@ struct SettingsView: View {
         return lines.joined(separator: " ")
     }
 
-    private func importSummary(_ summary: ImportSummary) -> String {
+    private func importSummary(_ summary: ImportSummary, source: ImportSource) -> String {
         var lines: [String] = []
         if summary.added > 0 {
             lines.append(String(localized: "\(summary.added) days added."))
         }
         if summary.replaced > 0 {
-            lines.append(String(localized: "\(summary.replaced) days replaced with the file's logs."))
+            switch source {
+            case .file:
+                lines.append(String(localized: "\(summary.replaced) days replaced with the file's logs."))
+            case .health:
+                lines.append(String(localized: "\(summary.replaced) days replaced with Health's logs."))
+            }
         }
         if summary.kept > 0 {
             lines.append(String(localized: "\(summary.kept) days kept as they were."))
@@ -440,4 +508,10 @@ struct SettingsView: View {
     SettingsView()
         .modelContainer(PreviewData.container)
         .environment(AppLockController())
+}
+
+/// Where imported logs come from; only the wording of the summary differs.
+private enum ImportSource {
+    case file
+    case health
 }

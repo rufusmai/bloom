@@ -121,6 +121,46 @@
         }
       }
     },
+    "%lld days imported." : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tag importiert."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tage importiert."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day imported."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days imported."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld days kept as they were." : {
       "localizations" : {
         "de" : {
@@ -154,6 +194,46 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld days kept as they were."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld days replaced with Health's logs." : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tag durch den Eintrag aus Health ersetzt."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tage durch die Einträge aus Health ersetzt."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day replaced with Health's log."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days replaced with Health's logs."
                 }
               }
             }
@@ -377,6 +457,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Health"
+          }
+        }
+      }
+    },
+    "Apple Health has %@ from %@ to %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health enthält %1$@ vom %2$@ bis zum %3$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health has %1$@ from %2$@ to %3$@."
+          }
+        }
+      }
+    },
+    "Apple Health has no cycle data that bloom can import." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health hat keine Zyklusdaten, die bloom importieren kann."
+          }
+        }
+      }
+    },
+    "Apple Health has no cycle data that bloom can import. If you expected some, check in the Health app that bloom may read it: tap your profile picture, then Apps, then bloom." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health hat keine Zyklusdaten, die bloom importieren kann. Falls du welche erwartet hast, prüfe in der Health-App, ob bloom sie lesen darf: Tippe auf dein Profilbild, dann auf „Apps“ und auf „bloom“."
           }
         }
       }
@@ -841,6 +957,16 @@
         }
       }
     },
+    "If you already track your cycle in Apple Health, bloom can import your periods, spotting, symptoms, discharge and sexual activity once. bloom reads Health only now, or later when you tap “Import from Apple Health” in Settings." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du deinen Zyklus schon in Apple Health erfasst, kann bloom deine Perioden, Schmierblutungen, Symptome, deinen Ausfluss und deine sexuellen Aktivitäten einmalig importieren. bloom liest Health nur jetzt oder später, wenn du in den Einstellungen auf „Aus Apple Health importieren“ tippst."
+          }
+        }
+      }
+    },
     "Import" : {
       "localizations" : {
         "de" : {
@@ -877,6 +1003,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Import abgeschlossen"
+          }
+        }
+      }
+    },
+    "Import from Apple Health" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus Apple Health importieren"
+          }
+        }
+      }
+    },
+    "Import from Apple Health?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus Apple Health importieren?"
           }
         }
       }
@@ -1147,6 +1293,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Keine"
+          }
+        }
+      }
+    },
+    "Not now" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt nicht"
           }
         }
       }
@@ -1813,6 +1969,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ungewöhnlich"
+          }
+        }
+      }
+    },
+    "Use Health's logs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einträge aus Health übernehmen"
           }
         }
       }
