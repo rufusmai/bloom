@@ -37,10 +37,12 @@ ios/
 ├── Packages/BloomKit/        Platform-independent domain logic (Foundation only)
 │   ├── Model/                CalendarDay, DayLog, flow, symptoms, discharge, sex
 │   ├── Export/               JSON export format, import checks and merge
+│   ├── Health/               Apple Health mapping and write diff
 │   └── Prediction/           Period detection, learning, forecast
 ├── Bloom/                    The SwiftUI app
 │   ├── App/                  App entry, root tabs, derived CycleState
 │   ├── Model/                SwiftData schema, DayLogStore, export file, preview data
+│   ├── Health/               HealthKit writer (optional Apple Health sync)
 │   ├── Features/             Today, Calendar, DayLog, History, Settings, Onboarding
 │   ├── DesignSystem/         Colors, components, formatting
 │   └── Resources/            Assets, String Catalog (en, de), privacy manifest
@@ -63,6 +65,12 @@ fast to test and lets the Kotlin app later follow the same rules.
   `version` 1) and import such a file again, e.g. on a new iPhone. An import
   asks first whether days that already have a log keep it or take the file's;
   a file from a newer `version` is refused before anything is written.
+- Apple Health is optional and off by default (Settings → Apple Health). When on,
+  bloom writes one HealthKit sample per logged value (`HealthSample` in
+  BloomKit), each with a sync identifier like `bloom:headache:2026-11-01` and a
+  fingerprint of its value. Every change of the logs reads back only bloom's own
+  samples and deletes, replaces or adds what differs; other apps' samples are
+  never touched. Notes are never written.
 
 ## Prediction model
 

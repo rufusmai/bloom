@@ -35,4 +35,8 @@ enum SettingsKey {
     static let periodReminderMentionsPeriod = "periodReminderMentionsPeriod"
     /// Face ID or the passcode when bloom opens. Kept out of the SwiftData store and the export.
     static let appLockEnabled = "appLockEnabled"
+    /// bloom keeps its logs in Apple Health. Off by default.
+    static let healthWriteEnabled = "healthWriteEnabled"
+    /// Why the last Health sync failed; empty or missing after a successful one.
+    static let healthWriteError = "healthWriteError"
 }

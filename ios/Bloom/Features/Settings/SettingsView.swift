@@ -16,6 +16,8 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.periodReminderDaysAhead) private var reminderDaysAhead = PeriodReminderSettings.defaultDaysAhead
     @AppStorage(SettingsKey.periodReminderMinuteOfDay) private var reminderMinuteOfDay = PeriodReminderSettings.defaultMinuteOfDay
     @AppStorage(SettingsKey.periodReminderMentionsPeriod) private var reminderMentionsPeriod = false
+    @AppStorage(SettingsKey.healthWriteEnabled) private var healthWriteEnabled = false
+    @AppStorage(SettingsKey.healthWriteError) private var healthWriteError = ""
 
     @State private var exportDocument: ExportDocument?
     @State private var isExporting = false
@@ -27,6 +29,8 @@ struct SettingsView: View {
     @State private var errorMessage: String?
     /// Notifications for bloom are turned off in the Settings app.
     @State private var notificationsDenied = false
+    /// The user did not allow bloom to write any type to Apple Health.
+    @State private var healthWriteDenied = false
 
     private var store: DayLogStore { DayLogStore(context: modelContext) }
 
@@ -53,6 +57,8 @@ struct SettingsView: View {
                 reminderSection
 
                 privacySection
+
+                healthSection
 
                 Section {
                     Button("Export data (JSON)", systemImage: "square.and.arrow.up") {
@@ -144,7 +150,11 @@ struct SettingsView: View {
                     deleteAll()
                 }
             } message: {
-                Text("This permanently deletes all logged days from this device. It cannot be undone.")
+                if healthWriteEnabled {
+                    Text("This permanently deletes all logged days from this device and bloom's entries in Apple Health. It cannot be undone.")
+                } else {
+                    Text("This permanently deletes all logged days from this device. It cannot be undone.")
+                }
             }
             .alert("Something went wrong", isPresented: showsError) {
                 Button("OK", role: .cancel) {}
@@ -200,6 +210,55 @@ struct SettingsView: View {
                 Task { await appLock.setEnabled(enabled) }
             }
         )
+    }
+
+    // MARK: - Apple Health
+
+    private var healthSection: some View {
+        Section {
+            if HealthWriter.isAvailable {
+                Toggle("Write to Apple Health", isOn: $healthWriteEnabled)
+            }
+        } header: {
+            Text("Apple Health")
+        } footer: {
+            healthFooter
+        }
+        .onChange(of: healthWriteEnabled) { _, isEnabled in
+            guard isEnabled else {
+                healthWriteError = ""
+                return
+            }
+            // Health's permission sheet appears only here, when the user turns writing on.
+            Task {
+                do {
+                    let writable = try await HealthWriter.requestAuthorization()
+                    healthWriteDenied = writable == 0
+                    if writable == 0 {
+                        healthWriteEnabled = false
+                    } else {
+                        // RootView already tried before permission existed; write everything now.
+                        HealthWriteQueue.shared.sync(logs: Array(cycle.logsByDay.values))
+                    }
+                } catch {
+                    healthWriteEnabled = false
+                    errorMessage = error.localizedDescription
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var healthFooter: some View {
+        if !HealthWriter.isAvailable {
+            Text("Apple Health is not available on this device.")
+        } else if healthWriteDenied {
+            Text("bloom may not write to Apple Health. Allow it in the Health app: tap your profile picture, then Apps, then bloom.")
+        } else if healthWriteEnabled, !healthWriteError.isEmpty {
+            Text("The last update of Apple Health failed: \(healthWriteError)")
+        } else {
+            Text("bloom writes your periods, spotting, symptoms, discharge and sexual activity to Apple Health and updates them whenever you change a day. Notes stay in bloom. Health shares the data with iCloud only if you turned that on for Health.")
+        }
     }
 
     // MARK: - Reminder
