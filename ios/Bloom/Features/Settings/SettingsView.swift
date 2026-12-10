@@ -144,22 +144,6 @@ struct SettingsView: View {
             } message: { plan in
                 Text(importDescription(plan))
             }
-            .confirmationDialog(
-                "Import from Apple Health?",
-                isPresented: showsHealthImportDialog,
-                titleVisibility: .visible,
-                presenting: pendingHealthImport
-            ) { plan in
-                if plan.overlappingDays.isEmpty {
-                    Button("Import") { runImport(plan, strategy: .keepExisting, source: .health) }
-                } else {
-                    // The safe choice comes first: nothing on this iPhone changes.
-                    Button("Keep my existing logs") { runImport(plan, strategy: .keepExisting, source: .health) }
-                    Button("Use Health's logs") { runImport(plan, strategy: .replaceExisting, source: .health) }
-                }
-            } message: { plan in
-                Text(healthImportDescription(plan))
-            }
             .alert("Import finished", isPresented: showsImportResult) {
                 Button("OK", role: .cancel) {}
             } message: {
@@ -247,6 +231,23 @@ struct SettingsView: View {
             Text("Apple Health")
         } footer: {
             healthFooter
+        }
+        // Here rather than in body, whose modifier chain is already long for the type checker.
+        .confirmationDialog(
+            "Import from Apple Health?",
+            isPresented: showsHealthImportDialog,
+            titleVisibility: .visible,
+            presenting: pendingHealthImport
+        ) { plan in
+            if plan.overlappingDays.isEmpty {
+                Button("Import") { runImport(plan, strategy: .keepExisting, source: .health) }
+            } else {
+                // The safe choice comes first: nothing on this iPhone changes.
+                Button("Keep my existing logs") { runImport(plan, strategy: .keepExisting, source: .health) }
+                Button("Use Health's logs") { runImport(plan, strategy: .replaceExisting, source: .health) }
+            }
+        } message: { plan in
+            Text(healthImportDescription(plan))
         }
         .onChange(of: healthWriteEnabled) { _, isEnabled in
             guard isEnabled else {
