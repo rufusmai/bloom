@@ -18,6 +18,7 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.periodReminderMentionsPeriod) private var reminderMentionsPeriod = false
     @AppStorage(SettingsKey.healthWriteEnabled) private var healthWriteEnabled = false
     @AppStorage(SettingsKey.healthWriteError) private var healthWriteError = ""
+    @AppStorage(SettingsKey.widgetShowsDetails) private var widgetShowsDetails: Bool?
 
     @State private var exportDocument: ExportDocument?
     @State private var isExporting = false
@@ -191,6 +192,10 @@ struct SettingsView: View {
             }
             // Without a device passcode the lock can only be turned off.
             .disabled(appLock.isAuthenticating || (appLock.method == .unavailable && !appLock.isEnabled))
+            Toggle(isOn: widgetDetails) {
+                Text("Widgets show details")
+                Text("When this is off, bloom's widgets on the Home Screen and Lock Screen show only the bloom icon, so they reveal nothing about your cycle.")
+            }
             Label("All data stays on this device. bloom has no account, no cloud and no analytics.", systemImage: "lock.shield")
         } header: {
             Text("Privacy")
@@ -200,6 +205,14 @@ struct SettingsView: View {
         .task {
             appLock.refreshMethod()
         }
+    }
+
+    /// Until the user picks, the widgets show details unless the app lock is on.
+    private var widgetDetails: Binding<Bool> {
+        Binding(
+            get: { WidgetSnapshot.showsDetails(choice: widgetShowsDetails, appLockEnabled: appLock.isEnabled) },
+            set: { widgetShowsDetails = $0 }
+        )
     }
 
     /// Changes only after Face ID or the passcode succeeded.

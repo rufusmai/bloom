@@ -40,12 +40,16 @@ targets:
         buildPhase: resources
     dependencies:
       - package: BloomKit
-    # HealthKit for the optional Apple Health sync (Settings → Apple Health).
+      - target: BloomWidget
+    # HealthKit for the optional Apple Health sync (Settings → Apple Health). The App Group is
+    # where the app leaves the widget snapshot (WidgetSnapshotStore), nothing else.
     entitlements:
       path: Config/Bloom.entitlements
       properties:
         com.apple.developer.healthkit: true
         com.apple.developer.healthkit.access: []
+        com.apple.security.application-groups:
+          - group.$(BLOOM_BUNDLE_ID)
     settings:
       base:
         PRODUCT_NAME: Bloom
@@ -61,6 +65,40 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+
+  # Home Screen and Lock Screen widget. Reads only the snapshot in the App Group, never the
+  # SwiftData store.
+  BloomWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: BloomWidget
+        excludes:
+          - "Info.plist"
+          - "PrivacyInfo.xcprivacy"
+      - path: BloomWidget/PrivacyInfo.xcprivacy
+        buildPhase: resources
+      - path: Bloom/Shared
+        group: BloomWidget
+    dependencies:
+      - package: BloomKit
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    entitlements:
+      path: Config/BloomWidget.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.$(BLOOM_BUNDLE_ID)
+    settings:
+      base:
+        PRODUCT_NAME: BloomWidget
+        PRODUCT_BUNDLE_IDENTIFIER: $(BLOOM_BUNDLE_ID).widget
+        TARGETED_DEVICE_FAMILY: "1"
+        INFOPLIST_FILE: BloomWidget/Info.plist
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: bloom
+        SKIP_INSTALL: YES
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
 
   BloomTests:

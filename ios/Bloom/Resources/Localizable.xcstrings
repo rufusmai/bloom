@@ -1957,12 +1957,32 @@
         }
       }
     },
+    "When this is off, bloom's widgets on the Home Screen and Lock Screen show only the bloom icon, so they reveal nothing about your cycle." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ist das aus, zeigen die Widgets von bloom auf dem Home-Bildschirm und dem Sperrbildschirm nur das bloom-Symbol und verraten nichts über deinen Zyklus."
+          }
+        }
+      }
+    },
     "When this is off, the notification only says “A reminder you set in bloom”, so your lock screen shows nothing about your cycle." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ist das aus, sagt die Mitteilung nur „Eine Erinnerung, die du in bloom eingestellt hast“, damit dein Sperrbildschirm nichts über deinen Zyklus verrät."
+          }
+        }
+      }
+    },
+    "Widgets show details" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widgets zeigen Details"
           }
         }
       }
