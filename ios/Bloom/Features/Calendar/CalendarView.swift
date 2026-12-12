@@ -47,11 +47,20 @@ struct CalendarView: View {
                     }
                 }
                 .safeAreaInset(edge: .bottom) {
-                    CalendarLegend()
-                        .padding(.horizontal)
-                        .padding(.vertical, 10)
-                        .frame(maxWidth: .infinity)
-                        .background(.bar)
+                    // The calendar shows the fertile window and ovulation, so it
+                    // carries the disclaimer like Today does.
+                    VStack(spacing: 6) {
+                        CalendarLegend()
+                        Text("bloom is not a contraceptive and does not replace medical advice.")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(.horizontal)
+                    .padding(.vertical, 10)
+                    .frame(maxWidth: .infinity)
+                    .background(.bar)
                 }
                 .navigationTitle("Calendar")
                 .navigationBarTitleDisplayMode(.inline)
