@@ -1471,6 +1471,16 @@
         }
       }
     },
+    "Recent cycles count more. Unusual cycles, for example after a forgotten log, are left out. The luteal phase stays a typical value until you log egg-white discharge." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuere Zyklen zählen stärker. Ungewöhnliche Zyklen, zum Beispiel nach einem vergessenen Eintrag, werden nicht berücksichtigt. Die Lutealphase bleibt ein typischer Wert, bis du spinnbaren Ausfluss einträgst."
+          }
+        }
+      }
+    },
     "Remind me before my period" : {
       "localizations" : {
         "de" : {
@@ -1773,6 +1783,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Heute"
+          }
+        }
+      }
+    },
+    "Typical value" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typischer Wert"
           }
         }
       }

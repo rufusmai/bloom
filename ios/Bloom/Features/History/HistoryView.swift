@@ -28,6 +28,10 @@ struct HistoryView: View {
                         // "Based on your settings" says; don't present them as learned.
                         if model.cyclesUsed == 0 {
                             Text("bloom has no complete cycle to learn from yet, so the cycle length is the one from Settings and the variability a typical value.")
+                        } else if model.lutealObservations == 0 {
+                            // Most people never log discharge, so the luteal phase is almost
+                            // always the prior; don't present it as learned like the rest.
+                            Text("Recent cycles count more. Unusual cycles, for example after a forgotten log, are left out. The luteal phase stays a typical value until you log egg-white discharge.")
                         } else {
                             Text("Recent cycles count more. Unusual cycles, for example after a forgotten log, are left out.")
                         }
@@ -94,19 +98,29 @@ private struct LearnedSummary: View {
             }
             GridRow {
                 stat("Period length", value: "\(Int(model.periodLength.rounded())) days")
-                stat("Luteal phase", value: "\(Int(model.lutealLength.rounded())) days")
+                stat(
+                    "Luteal phase",
+                    value: "\(Int(model.lutealLength.rounded())) days",
+                    // Without an ovulation marker, this is the prior, not something learned.
+                    detail: model.lutealObservations == 0 ? "Typical value" : nil
+                )
             }
         }
         .padding(.vertical, 4)
     }
 
-    private func stat(_ title: LocalizedStringKey, value: LocalizedStringKey) -> some View {
+    private func stat(_ title: LocalizedStringKey, value: LocalizedStringKey, detail: LocalizedStringKey? = nil) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title)
                 .font(.footnote)
                 .foregroundStyle(.secondary)
             Text(value)
                 .font(.title3.weight(.semibold))
+            if let detail {
+                Text(detail)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
