@@ -39,4 +39,7 @@ enum SettingsKey {
     static let healthWriteEnabled = "healthWriteEnabled"
     /// Why the last Health sync failed; empty or missing after a successful one.
     static let healthWriteError = "healthWriteError"
+    /// Whether the widgets show the cycle or only bloom's icon. Missing until the user picks;
+    /// see `WidgetSnapshot.showsDetails(choice:appLockEnabled:)` for the default.
+    static let widgetShowsDetails = "widgetShowsDetails"
 }

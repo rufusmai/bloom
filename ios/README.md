@@ -43,9 +43,11 @@ ios/
 │   ├── App/                  App entry, root tabs, derived CycleState
 │   ├── Model/                SwiftData schema, DayLogStore, export file, preview data
 │   ├── Health/               HealthKit writer (optional Apple Health sync)
+│   ├── Shared/               Code compiled into the app and the widget
 │   ├── Features/             Today, Calendar, DayLog, History, Settings, Onboarding
 │   ├── DesignSystem/         Colors, components, formatting
 │   └── Resources/            Assets, String Catalog (en, de), privacy manifest
+├── BloomWidget/              Home Screen and Lock Screen widget (WidgetKit extension)
 └── BloomTests/               App-level tests (persistence, mapping, export)
 ```
 
@@ -60,7 +62,8 @@ fast to test and lets the Kotlin app later follow the same rules.
 - Enum values (flow, symptoms, discharge) are stored as raw strings. Unknown
   values from newer app versions are ignored instead of breaking decoding.
 - The schema is versioned (`BloomSchemaV1`) and has a migration plan from day one.
-- Storage is local only: no CloudKit, no app group, no network.
+- Storage is local only: no CloudKit, no network. The one thing outside the
+  app's own container is the widget snapshot (below).
 - Settings export every day as JSON (`BloomExport`, `"format": "bloom-export"`,
   `version` 1) and import such a file again, e.g. on a new iPhone. An import
   asks first whether days that already have a log keep it or take the file's;
@@ -71,6 +74,20 @@ fast to test and lets the Kotlin app later follow the same rules.
   fingerprint of its value. Every change of the logs reads back only bloom's own
   samples and deletes, replaces or adds what differs; other apps' samples are
   never touched. Notes are never written.
+
+## Widget
+
+The `BloomWidget` extension shows the Today headline ("Period in 5 days",
+"Day 2 of your period", "Period 3 days late") on the Home Screen (small) and
+the Lock Screen (rectangular, circular). It never opens the SwiftData store.
+Whenever the prediction changes, the app writes a `WidgetSnapshot` (BloomKit)
+to the `UserDefaults` of the App Group `group.$(BLOOM_BUNDLE_ID)`: the start of
+the current cycle, the end of a running period and the expected next start,
+nothing else. The widget works out each day's text from it with
+`status(on:)`, so it stays right on the days after the app was last opened.
+
+"Widgets show details" in Settings → Privacy switches every widget to the bloom
+icon alone. Until the user picks, it is on, unless the app lock is on.
 
 ## Prediction model
 
