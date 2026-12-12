@@ -92,7 +92,16 @@ public struct CycleForecast: Sendable {
                 markers[day, default: []].insert(.predictedPeriod)
             }
         }
-        for cycle in upcoming {
+        for (index, cycle) in upcoming.enumerated() {
+            // While the period is late, this cycle's ovulation and fertile window lie in the
+            // past and rest on a cycle length that turned out wrong. Today hides them then, so
+            // the calendar does not mark them either; its predicted period stays.
+            if index == 0, status.phase == .late {
+                for day in cycle.periodDays {
+                    markers[day, default: []].insert(.predictedPeriod)
+                }
+                continue
+            }
             for day in cycle.fertileWindow {
                 markers[day, default: []].insert(.fertile)
             }
