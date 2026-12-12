@@ -17,7 +17,8 @@ Cycle data is some of the most sensitive data there is. bloom is built around a 
 - **Local-first.** Your data stays on your device. No account, no cloud, no server.
 - **Apple Health is opt-in.** Only if you turn it on in Settings, bloom writes its logs
   (never your notes) to Apple Health on the same device. Health shares them with iCloud
-  only if you turned that on for Health.
+  only if you turned that on for Health. bloom reads from Health only when you ask it to
+  import, once during setup or from Settings, never in the background.
 - **No tracking.** No analytics, no ads, no third-party SDKs.
 - **No dependencies.** The iOS app uses only Apple frameworks.
 - **Open source.** Every line is auditable, licensed under GPL-3.0.

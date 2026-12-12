@@ -37,12 +37,12 @@ ios/
 ├── Packages/BloomKit/        Platform-independent domain logic (Foundation only)
 │   ├── Model/                CalendarDay, DayLog, flow, symptoms, discharge, sex
 │   ├── Export/               JSON export format, import checks and merge
-│   ├── Health/               Apple Health mapping and write diff
+│   ├── Health/               Apple Health mapping, write diff and import merge
 │   └── Prediction/           Period detection, learning, forecast
 ├── Bloom/                    The SwiftUI app
 │   ├── App/                  App entry, root tabs, derived CycleState
 │   ├── Model/                SwiftData schema, DayLogStore, export file, preview data
-│   ├── Health/               HealthKit writer (optional Apple Health sync)
+│   ├── Health/               HealthKit writer and reader (optional Apple Health sync)
 │   ├── Features/             Today, Calendar, DayLog, History, Settings, Onboarding
 │   ├── DesignSystem/         Colors, components, formatting
 │   └── Resources/            Assets, String Catalog (en, de), privacy manifest
@@ -71,6 +71,14 @@ fast to test and lets the Kotlin app later follow the same rules.
   fingerprint of its value. Every change of the logs reads back only bloom's own
   samples and deletes, replaces or adds what differs; other apps' samples are
   never touched. Notes are never written.
+- Importing from Apple Health happens only when the user asks: on the onboarding
+  page "Import from Apple Health?" or with the button in Settings → Apple Health.
+  `HealthReader` reads every category bloom knows from all sources except bloom
+  itself, and `HealthImport` in BloomKit merges each day's samples into one log
+  (strongest flow, spotting only without flow, the most fertile discharge, every
+  sexual activity under its sample id) and keeps an existing day's note. Overlaps
+  get the same choice as the JSON import. Health values without a bloom
+  equivalent are skipped, including sexual activity without protection info.
 
 ## Prediction model
 
