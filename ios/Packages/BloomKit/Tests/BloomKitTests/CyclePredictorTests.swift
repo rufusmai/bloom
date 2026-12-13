@@ -226,6 +226,42 @@ struct CyclePredictorTests {
         #expect(next.fertileWindow.upperBound < today)
     }
 
+    /// The calendar matches Today: no markers for this cycle's past ovulation and fertile
+    /// window while late, but the predicted period and the later cycles keep theirs.
+    @Test func latePeriodDropsThisCyclesFertileMarkers() throws {
+        let (logs, starts) = history(firstStart: .d("2026-03-01"), cycleLengths: Array(repeating: 28, count: 6))
+        let today = starts.last!.adding(days: 28 + 3)
+        let forecast = predictor.forecast(logs: logs, today: today)
+
+        #expect(forecast.status.phase == .late)
+        let next = try #require(forecast.nextPeriod)
+        for day in next.fertileWindow {
+            #expect(!forecast.markers(on: day).contains(.fertile))
+            #expect(!forecast.markers(on: day).contains(.ovulation))
+        }
+        for day in next.periodDays {
+            #expect(forecast.markers(on: day).contains(.predictedPeriod))
+        }
+        let following = forecast.upcoming[1]
+        #expect(forecast.markers(on: following.ovulation).contains(.ovulation))
+        for day in following.fertileWindow {
+            #expect(forecast.markers(on: day).contains(.fertile))
+        }
+    }
+
+    /// Not late: this cycle's estimate stays marked, also on days already past.
+    @Test func onTimeCycleKeepsItsFertileMarkers() throws {
+        let (logs, starts) = history(firstStart: .d("2026-03-01"), cycleLengths: Array(repeating: 28, count: 6))
+        let today = starts.last!.adding(days: 24)
+        let forecast = predictor.forecast(logs: logs, today: today)
+
+        #expect(forecast.status.phase == .luteal)
+        let next = try #require(forecast.nextPeriod)
+        #expect(next.ovulation < today)
+        #expect(forecast.markers(on: next.ovulation).contains(.ovulation))
+        #expect(forecast.markers(on: next.fertileWindow.lowerBound).contains(.fertile))
+    }
+
     @Test func expectedTodayIsNotLate() {
         let (logs, starts) = history(firstStart: .d("2026-03-01"), cycleLengths: Array(repeating: 28, count: 6))
         let today = starts.last!.adding(days: 28)
