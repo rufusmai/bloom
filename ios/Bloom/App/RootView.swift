@@ -21,6 +21,8 @@ struct RootView: View {
     @AppStorage(SettingsKey.periodReminderMinuteOfDay) private var reminderMinuteOfDay = PeriodReminderSettings.defaultMinuteOfDay
     @AppStorage(SettingsKey.periodReminderMentionsPeriod) private var reminderMentionsPeriod = false
     @AppStorage(SettingsKey.healthWriteEnabled) private var healthWriteEnabled = false
+    @AppStorage(SettingsKey.widgetShowsDetails) private var widgetShowsDetails: Bool?
+    @AppStorage(SettingsKey.appLockEnabled) private var appLockEnabled = false
 
     @State private var today = CalendarDay.today()
     @State private var selection = AppTab.today
@@ -63,6 +65,17 @@ struct RootView: View {
             guard !Task.isCancelled else { return }
             HealthWriteQueue.shared.sync(logs: Array(state.logsByDay.values))
         }
+        // Hands the widgets the same prediction Today shows, on every change and app start.
+        .task(id: widgetSnapshot(for: state.forecast)) {
+            WidgetSync.update(widgetSnapshot(for: state.forecast))
+        }
+    }
+
+    private func widgetSnapshot(for forecast: CycleForecast) -> WidgetSnapshot {
+        WidgetSnapshot(
+            forecast: forecast,
+            showsDetails: WidgetSnapshot.showsDetails(choice: widgetShowsDetails, appLockEnabled: appLockEnabled)
+        )
     }
 
     private var reminderSettings: PeriodReminderSettings {
