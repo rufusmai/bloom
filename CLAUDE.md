@@ -48,3 +48,21 @@ Open source, privacy-first cycle tracker. Monorepo:
 
 - Local-first: no network calls, no analytics, no third-party dependencies in the apps.
 - bloom is not a contraceptive; keep the disclaimer wherever fertility predictions are shown.
+
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues in this repo (rufusmai/bloom). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Mapped to the agent team's labels: ready-for-agent is `agent:ready`, needs-info is `agent:needs-owner`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root, created when first needed. See `docs/agents/domain.md`.
+
+## Agent team
+
+The autonomous agent team (rufusmai/agent-ops) builds tickets labeled `agent:ready`, one at a time, reviews each with `/code-review` and opens a PR for the owner to merge; it files its own ideas as `needs-triage` issues. It reads `docs/agents/direction.md` for the product direction, runs every check in `docs/agents/checks.md`, and flags the areas in `docs/agents/risky-areas.md`. `.claude/skills/` is a pinned copy of mattpocock/skills (see `.claude/skills/.mattpocock-skills`): update it with agent-ops' `scripts/update-skills.sh`, not by hand.
