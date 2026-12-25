@@ -2,6 +2,7 @@ import SwiftUI
 import BloomKit
 
 struct OnboardingView: View {
+    @Environment(\.modelContext) private var modelContext
     @AppStorage(SettingsKey.hasCompletedOnboarding) private var hasCompletedOnboarding = false
     @AppStorage(SettingsKey.typicalCycleLength) private var typicalCycleLength = 28
     @AppStorage(SettingsKey.typicalPeriodLength) private var typicalPeriodLength = 5
@@ -10,15 +11,21 @@ struct OnboardingView: View {
     @State private var page = 0
     @State private var remembersLastPeriod = true
     @State private var lastPeriodStart = Date.now
+    @State private var healthImport = HealthImportStep.notAsked
 
-    private let lastPage = 2
+    /// The Apple Health page appears only where Health exists (not on iPad without it).
+    private let offersHealthImport = HealthWriter.isAvailable
+    private var lastPage: Int { offersHealthImport ? 3 : 2 }
 
     var body: some View {
         VStack(spacing: 0) {
             TabView(selection: $page) {
                 welcome.tag(0)
                 privacy.tag(1)
-                setup.tag(2)
+                if offersHealthImport {
+                    health.tag(2)
+                }
+                setup.tag(lastPage)
             }
             .tabViewStyle(.page(indexDisplayMode: .always))
             .indexViewStyle(.page(backgroundDisplayMode: .always))
@@ -30,7 +37,7 @@ struct OnboardingView: View {
                     finish()
                 }
             } label: {
-                Text(page < lastPage ? LocalizedStringKey("Continue") : LocalizedStringKey("Get started"))
+                Text(continueTitle)
                     .font(.headline)
                     .frame(maxWidth: .infinity)
             }
@@ -61,6 +68,71 @@ struct OnboardingView: View {
                 .font(.subheadline)
                 .padding()
                 .background(BloomColor.cardBackground, in: .rect(cornerRadius: 16))
+        }
+    }
+
+    private var continueTitle: LocalizedStringKey {
+        if page == lastPage { return "Get started" }
+        // On the Health page, moving on without importing is the "Not now" choice.
+        if offersHealthImport, page == 2, !healthImport.isDone { return "Not now" }
+        return "Continue"
+    }
+
+    private var health: some View {
+        OnboardingPage(
+            systemImage: "heart.text.square.fill",
+            title: "Import from Apple Health?",
+            message: "If you already track your cycle in Apple Health, bloom can import your periods, spotting, symptoms, discharge and sexual activity once. bloom reads Health only now, or later when you tap “Import from Apple Health” in Settings."
+        ) {
+            switch healthImport {
+            case .notAsked, .failed:
+                VStack(spacing: 12) {
+                    Button("Import", systemImage: "square.and.arrow.down") {
+                        importFromHealth()
+                    }
+                    .buttonStyle(.glass)
+                    .controlSize(.large)
+                    if case .failed(let message) = healthImport {
+                        Text(message)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                    }
+                }
+            case .reading:
+                ProgressView()
+                    .controlSize(.large)
+            case .done(let days):
+                Label {
+                    if days == 0 {
+                        Text("Apple Health has no cycle data that bloom can import.")
+                    } else {
+                        Text("\(days) days imported.")
+                    }
+                } icon: {
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundStyle(BloomColor.accent)
+                }
+                .font(.subheadline)
+                .padding()
+                .background(BloomColor.cardBackground, in: .rect(cornerRadius: 16))
+            }
+        }
+    }
+
+    /// Reads Health once, only because the user tapped Import. At first setup bloom has no
+    /// logs of its own, so nothing can be overwritten: days that already have a log are kept.
+    private func importFromHealth() {
+        healthImport = .reading
+        Task {
+            do {
+                let store = DayLogStore(context: modelContext)
+                let plan = try await HealthReader.prepareImport(store: store)
+                try store.importLogs(plan.logsToWrite(.keepExisting))
+                healthImport = .done(days: plan.summary(.keepExisting).added)
+            } catch {
+                healthImport = .failed(error.localizedDescription)
+            }
         }
     }
 
@@ -97,6 +169,17 @@ struct OnboardingView: View {
     private func finish() {
         lastPeriodStartHint = remembersLastPeriod ? CalendarDay(lastPeriodStart).isoString : ""
         hasCompletedOnboarding = true
+    }
+}
+
+private enum HealthImportStep: Equatable {
+    case notAsked
+    case reading
+    case done(days: Int)
+    case failed(String)
+
+    var isDone: Bool {
+        if case .done = self { true } else { false }
     }
 }
 
