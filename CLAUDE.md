@@ -57,12 +57,12 @@ GitHub Issues in this repo (rufusmai/bloom). See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
-Mapped to the agent team's labels: ready-for-agent is `agent:ready`, needs-info is `agent:needs-owner`. See `docs/agents/triage-labels.md`.
+ready-for-agent is `agent:ready`, needs-info is `agent:needs-owner`. See `docs/agents/triage-labels.md`.
 
 ### Domain docs
 
 Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root, created when first needed. See `docs/agents/domain.md`.
 
-## Agent team
+## Checks and risky areas
 
-The autonomous agent team (rufusmai/agent-ops) builds tickets labeled `agent:ready`, one at a time, reviews each with `/code-review` and opens a PR for the owner to merge; it files its own ideas as `needs-triage` issues. It reads `docs/agents/direction.md` for the product direction, runs every check in `docs/agents/checks.md`, and flags the areas in `docs/agents/risky-areas.md`. `.claude/skills/` is a pinned copy of mattpocock/skills (see `.claude/skills/.mattpocock-skills`): update it with agent-ops' `scripts/update-skills.sh`, not by hand.
+`docs/agents/checks.md` lists the checks a change has to pass, `docs/agents/risky-areas.md` the places that need extra care.
